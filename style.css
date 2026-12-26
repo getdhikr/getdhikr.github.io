@@ -5,7 +5,7 @@
   --paper: #fff;
   --ink: white;
   color-scheme: light;
-  --bg: #f8f5eb;
+  --bg: #f8f6ef;
   --text: #123e39;
   --brand: #07594f;
   --track: #dfece3;
@@ -125,7 +125,8 @@ body {
   position: relative;
   isolation: isolate;
   padding-inline: 0;
-  font-family: "Lato", "Segoe UI", system-ui, sans-serif;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  letter-spacing: -0.012em;
 }
 #panorama {
   position: absolute;
@@ -144,7 +145,9 @@ header {
 h1 {
   margin: 0;
   letter-spacing: -0.045em;
-  font: bold 1.79rem var(--serif);
+  font:
+    650 1.55rem/1.2 system-ui,
+    sans-serif;
   direction: ltr;
 }
 h1 img {
@@ -174,7 +177,7 @@ h1 img {
   width: 18px;
 }
 nav {
-  gap: clamp(5px, 2.1vw, 40px);
+  gap: 4px;
 }
 nav button {
   color: var(--muted);
@@ -188,17 +191,44 @@ nav svg {
   width: 18px;
 }
 nav button[aria-current] {
-  color: var(--brand);
   font-weight: bold;
-}
-nav button[aria-current]:after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  height: 2px;
-  inset-inline: 10%;
   background: var(--brand);
-  border-radius: 5px;
+  color: var(--ink);
+}
+@media (min-width: 871px) {
+  header {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 12px;
+    padding-inline: clamp(18px, 4%, 72px);
+  }
+  nav {
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 40px;
+    box-shadow: 0 4px 18px #122c2310;
+    padding: 5px;
+  }
+  nav button {
+    min-height: 42px;
+    border-radius: 30px;
+    font-size: 0.89rem;
+    padding-inline: clamp(9px, 1.32vw, 24px);
+  }
+  .tools {
+    gap: 6px;
+  }
+  .tools button {
+    background: none;
+    border: 0;
+    min-width: 42px;
+  }
+  #language {
+    padding-inline: 9px;
+  }
+  .focus header {
+    display: flex;
+  }
 }
 main {
   width: 100%;
@@ -232,7 +262,7 @@ main {
   color: var(--text);
 }
 #arabic {
-  margin-top: clamp(10px, 2.6dvh, 32px);
+  margin-top: clamp(8px, 2dvh, 26px);
   font:
     clamp(3.1rem, 7.5dvh, 5.4rem)/1.5 "Noto Naskh Arabic",
     "Traditional Arabic",
@@ -241,7 +271,9 @@ main {
   text-wrap: balance;
 }
 #pick {
-  font: 500 2.12rem/1.2 var(--serif);
+  font:
+    550 1.68rem/1.28 system-ui,
+    sans-serif;
   letter-spacing: -0.03em;
   gap: 12px;
   padding: 5px 16px;
@@ -253,7 +285,7 @@ main {
 }
 #meaning {
   color: var(--muted);
-  font-size: 1.04rem;
+  font-size: 0.98rem;
   margin-top: 5px;
   text-wrap: balance;
 }
@@ -267,7 +299,7 @@ main {
   width: 100%;
   position: relative;
   --number: clamp(95px, 15.5dvh, 165px);
-  margin: clamp(15px, 3.2dvh, 42px) 0 clamp(18px, 4dvh, 55px);
+  margin: clamp(12px, 2.2dvh, 34px) 0 clamp(15px, 3dvh, 42px);
   direction: ltr;
 }
 :is(#tap, #beads) {
@@ -324,7 +356,10 @@ main {
   transform: scaleX(-1);
 }
 #count {
-  font: min(var(--number), calc(var(--fit) * 0.46))/1 var(--serif);
+  font:
+    350 min(calc(var(--number) * 0.88), calc(var(--fit) * 0.48))/1 "Segoe UI",
+    system-ui,
+    sans-serif;
   font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: -0.04em;
   padding-inline-end: 0.04em;
@@ -342,9 +377,9 @@ main {
   transform: translateX(-50%);
   border-radius: 30px;
   min-height: 44px;
-  background: var(--soft);
+  background: color-mix(in srgb, var(--paper) 68%, transparent);
   border: 1px solid var(--line);
-  padding-inline: 17px;
+  padding-inline: 14px;
   font-size: 0.96rem;
   color: var(--muted);
   white-space: nowrap;
@@ -363,8 +398,8 @@ main {
   font-variant-numeric: tabular-nums;
 }
 #strand {
-  width: min(96%, 1380px);
-  height: clamp(94px, 14dvh, 154px);
+  width: min(95%, 1290px);
+  height: clamp(108px, 14dvh, 154px);
   display: block;
   position: relative;
   margin: 4px auto 0;
@@ -378,41 +413,10 @@ main {
   transform: translate(-50%, -50%);
   border-radius: 50%;
   isolation: isolate;
-  --light: #78af99;
-  --middle: #226e60;
-  --low: #0c493f;
-  --base: #052b28;
-  --edge: #88a999;
-  background:
-    radial-gradient(ellipse 27% 16% at 33% 19%, #fff9, transparent 83%),
-    radial-gradient(
-      ellipse at 37% 26%,
-      var(--light),
-      var(--middle) 32%,
-      var(--low) 55%,
-      var(--base) 69%,
-      var(--edge) 87%
-    );
+  background: center / 100% 100% no-repeat;
   box-shadow:
-    inset 1px 1px 2px #fffffe75,
-    inset -1px -1px 2px #0005,
-    0 3px 3px #36250735;
-}
-#strand i:before {
-  content: "";
-  position: absolute;
-  inset: 1px;
-  border-radius: 50%;
-  transform: rotate(var(--turn));
-  background: repeating-radial-gradient(
-    ellipse at 115% 120%,
-    transparent 0 9%,
-    #e9d9972b 11%,
-    transparent 13% 16%,
-    #ffeeb433 19%,
-    transparent 21% 26%
-  );
-  mix-blend-mode: soft-light;
+    inset 0 0 0 1px #102e2326,
+    0 3px 3px #3625072e;
 }
 #strand i:after {
   content: "";
@@ -428,14 +432,6 @@ main {
 #strand i:has(+ [hidden]):after {
   display: none;
 }
-#strand i.passed,
-.sand #strand i.passed {
-  --light: #ffedb9;
-  --middle: #dfb060;
-  --low: #bc8039;
-  --base: #71471e;
-  --edge: #ffe79d;
-}
 #strand i.next {
   box-shadow:
     inset 0 0 0 2px #f9db98,
@@ -446,13 +442,6 @@ main {
   inset: 9% -9% 9% 96%;
   background: linear-gradient(#fee19b, #ae763a, #ffefbb, #8f5623);
   border: 1px solid #a06b30;
-}
-.dark #strand i:not(.passed),
-.black #strand i:not(.passed),
-.blue #strand i:not(.passed) {
-  --light: #aedcca;
-  --middle: #499486;
-  --low: #24685e;
 }
 #hint {
   font-size: 0.91rem;
@@ -466,7 +455,12 @@ main {
   width: 17px;
 }
 #actions {
-  gap: clamp(10px, 2.1vw, 32px);
+  gap: 5px;
+  padding: 7px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 48px;
+  box-shadow: 0 8px 28px #102b2410;
   justify-content: center;
   max-width: 96%;
 }
@@ -474,7 +468,8 @@ main {
   gap: 7px;
   color: var(--muted);
   font-size: 0.92rem;
-  min-width: 98px;
+  min-width: 110px;
+  border-radius: 34px;
 }
 #actions svg {
   width: 19px;
@@ -491,8 +486,8 @@ main {
   border-radius: 18px;
 }
 #mic {
-  width: clamp(220px, 20vw, 300px);
-  min-height: 60px;
+  width: clamp(200px, 17vw, 264px);
+  min-height: 55px;
   font-size: 1.05rem;
   border-radius: 36px;
   gap: 12px;
@@ -528,7 +523,18 @@ p {
   color: var(--muted);
 }
 .focus
-  :is(nav, h1, #language, #undo, #reset, #today, #meaning, #hint, #panorama) {
+  :is(
+    nav,
+    h1,
+    #language,
+    #themeSwitch,
+    #undo,
+    #reset,
+    #today,
+    #meaning,
+    #hint,
+    #panorama
+  ) {
   display: none;
 }
 .focus header {
@@ -565,10 +571,9 @@ p {
   nav svg {
     width: 21px;
   }
-  nav button[aria-current]:after {
-    top: -7px;
-    bottom: auto;
-    inset-inline: 32%;
+  nav button[aria-current] {
+    background: var(--track);
+    color: var(--brand);
   }
   body:not(.focus) {
     padding-bottom: calc(78px + env(safe-area-inset-bottom));
@@ -598,7 +603,8 @@ p {
     height: 110px;
   }
   #actions {
-    gap: clamp(10px, 5vw, 34px);
+    gap: clamp(4px, 2.8vw, 24px);
+    padding: 5px;
   }
   .counter {
     --number: clamp(88px, 13.5dvh, 136px);
@@ -606,7 +612,7 @@ p {
 }
 @media (max-width: 560px) {
   h1 {
-    font-size: 1.42rem;
+    font-size: 1.24rem;
     gap: 6px;
   }
   h1 img {
@@ -614,10 +620,10 @@ p {
     height: 31px;
   }
   .tools {
-    gap: 5px;
+    gap: 0;
   }
   #language {
-    padding: 6px 10px;
+    padding: 6px 5px;
   }
   header {
     padding: 10px 4%;
@@ -632,7 +638,7 @@ p {
     margin-top: 1dvh;
   }
   #pick {
-    font-size: 1.65rem;
+    font-size: 1.42rem;
     gap: 8px;
   }
   #meaning {
@@ -643,7 +649,8 @@ p {
     font-size: 0.88rem;
   }
   #mic {
-    padding: 12px 16px;
+    padding: 12px 10px;
+    gap: 7px;
   }
   #strand {
     height: 100px;
@@ -659,6 +666,8 @@ p {
   }
   #goal {
     font-size: 0.9rem;
+    padding-inline: 12px;
+    gap: 6px;
     top: var(--number);
   }
 }
@@ -672,7 +681,7 @@ p {
     --number: 85px;
   }
   #strand {
-    height: 88px;
+    height: 98px;
   }
   main {
     padding-block: 3px 12px;
@@ -681,7 +690,7 @@ p {
     padding-block: 6px;
   }
   #pick {
-    font-size: 1.5rem;
+    font-size: 1.32rem;
   }
   #hint {
     margin-top: 4px;
@@ -899,7 +908,7 @@ meter {
 }
 @media (max-width: 360px) {
   #actions {
-    gap: 6px;
+    gap: 3px;
   }
   .tools {
     gap: 0;
@@ -985,5 +994,105 @@ dialog #content > select {
   dialog #content > button[aria-pressed] {
     padding-inline: 8px;
     font-size: 0.86rem;
+  }
+}
+.goalProgress {
+  border-inline-start: 1px solid var(--line);
+  padding-inline-start: 10px;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.soundmark {
+  display: inline-flex;
+  gap: 3px;
+  height: 22px;
+  align-items: center;
+  margin-inline-start: 7px;
+}
+.soundmark i {
+  height: 4px;
+  width: 2px;
+  border-radius: 4px;
+  background: currentColor;
+  opacity: 0.76;
+}
+.soundmark i:nth-child(2),
+.soundmark i:nth-child(6) {
+  height: 10px;
+}
+.soundmark i:nth-child(3) {
+  height: 17px;
+}
+.soundmark i:nth-child(4) {
+  height: 12px;
+}
+.soundmark i:nth-child(5) {
+  height: 21px;
+}
+#themeSwitch[aria-pressed="true"] {
+  background: var(--track);
+  color: var(--brand);
+}
+#today {
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+#today b {
+  font-weight: 600;
+  color: var(--brand);
+}
+#strand i.next {
+  outline: 1px solid #c5944d;
+  outline-offset: 1px;
+}
+@media (max-width: 385px) {
+  .soundmark {
+    display: none;
+  }
+}
+@media (max-width: 340px) {
+  .tools button {
+    min-width: 40px;
+  }
+  h1 {
+    font-size: 1.13rem;
+  }
+}
+
+@media (max-width: 560px) {
+  #strand {
+    margin-top: 10px;
+  }
+  .goalProgress {
+    padding-inline-start: 7px;
+  }
+}
+@media (max-width: 355px) {
+  #goal svg:first-child {
+    display: none;
+  }
+  #actions button:not(#mic) {
+    min-width: 52px;
+  }
+}
+@media (min-width: 871px) and (max-width: 1080px) {
+  header {
+    padding-inline: 2%;
+  }
+  nav button {
+    gap: 5px;
+    padding-inline: 9px;
+  }
+  .tools {
+    gap: 0;
+  }
+}
+@media (max-width: 360px) and (max-height: 675px) {
+  #meaning {
+    max-width: 100%;
+    font-size: 0.875rem;
+  }
+  #today {
+    min-height: 42px;
   }
 }

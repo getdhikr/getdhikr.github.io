@@ -182,3 +182,20 @@ test("beads and numerals advance the same count, and undo restores the strand", 
   await page.click("#tap");
   await expect(page.locator("#count")).toHaveText("2");
 });
+test("theme shortcut keeps the count and remembers the setting", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.click("#count");
+  await expect(page.locator(".goalProgress")).toHaveText("%3");
+  await page.click("#themeSwitch");
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await page.reload();
+  await expect(page.locator("#themeSwitch")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.locator("#count")).toHaveText("1");
+  await page.click("#themeSwitch");
+  await expect(page.locator("html")).toHaveClass(/light/);
+});

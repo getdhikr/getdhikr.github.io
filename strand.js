@@ -1,3 +1,4 @@
+import { stone } from "./jade.js";
 import { paint } from "./landscape.js";
 const panorama = document.getElementById("panorama");
 const strand = document.getElementById("strand");
@@ -17,6 +18,8 @@ export function progress(n, goal) {
   const done = per === 1 ? 33 : Math.floor(33 * per + 1e-9);
   previously = { n, goal };
   const width = strand.clientWidth;
+  const night =
+    getComputedStyle(document.documentElement).colorScheme === "dark";
   const visible = Math.min(33, Math.max(9, Math.floor(width / 33) | 1));
   const first = Math.max(
     0,
@@ -36,6 +39,7 @@ export function progress(n, goal) {
     const diameter = gap * Math.hypot(1, slope);
     bead.style.width = diameter * 0.953 + "px";
     bead.className = i < done ? "passed" : i === done ? "next" : "";
+    bead.style.backgroundImage = stone(i < done, i % 5, night);
     bead.style.setProperty("--angle", Math.atan(slope) + "rad");
   }
 }

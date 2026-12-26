@@ -6,7 +6,7 @@ import { load, save, initial } from "./storage.js";
 import { Listener, local, pack, install, supported } from "./speech.js";
 import { normalize } from "./recognition.ts";
 const icons = import.meta.glob(
-  "/node_modules/lucide-static/icons/{languages,maximize,minimize,x,circle-dot,library,chart-no-axes-column,settings,sun,chevron-down,target,mic,square,undo-2,rotate-ccw,star,plus,pencil,trash-2,check,arrow-up,arrow-down,list-ordered,download,shield-check,pointer,hand,globe,book-open,sunrise,sliders-horizontal}.svg",
+  "/node_modules/lucide-static/icons/{languages,maximize,minimize,x,circle-dot,library,chart-no-axes-column,settings,sun,chevron-down,target,mic,square,undo-2,rotate-ccw,star,plus,pencil,trash-2,check,arrow-up,arrow-down,list-ordered,download,shield-check,pointer,hand,globe,book-open,sunrise,sliders-horizontal,moon,book-open-text}.svg",
   { query: "?raw", import: "default", eager: true },
 );
 const icon = (name) =>
@@ -145,6 +145,11 @@ function config() {
         : "GetDhikr · " + w.title;
 
   scenery();
+  const isDark = getComputedStyle(root).colorScheme === "dark";
+  $("themeSwitch").innerHTML = icon(isDark ? "sun" : "moon");
+  $("themeSwitch").setAttribute("aria-label", w.theme);
+  $("themeSwitch").title = w.theme;
+  $("themeSwitch").setAttribute("aria-pressed", String(isDark));
   $("language").innerHTML = icon("globe") + s.lang.toUpperCase();
   $("language").setAttribute(
     "aria-label",
@@ -165,7 +170,7 @@ function config() {
   home.setAttribute("aria-current", "page");
   document.querySelector("nav").replaceChildren(
     home,
-    btn(w.lib, () => browse(), "library"),
+    btn(w.lib, () => browse(), "book-open-text"),
     btn(w.history, () => stats(), "chart-no-axes-column"),
     btn(w.settings, settings, "settings"),
   );
@@ -219,6 +224,16 @@ function render() {
     " <b>" +
     (g ? format(g) : "∞") +
     "</b>" +
+    (g
+      ? '<span class="goalProgress">' +
+        esc(
+          new Intl.NumberFormat(s.lang, {
+            style: "percent",
+            maximumFractionDigits: 0,
+          }).format(part),
+        ) +
+        "</span>"
+      : "") +
     (part === 1 ? icon("check") : icon("chevron-down"));
   $("tap").setAttribute(
     "aria-label",
@@ -246,7 +261,11 @@ function render() {
           "<i></i>".repeat(9) +
           "</span>" +
           icon("square")
-        : icon("mic")) + (active ? w.stop : w.start);
+        : icon("mic")) +
+      (active ? w.stop : w.start) +
+      (active
+        ? ""
+        : '<span class="soundmark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>');
   }
 }
 function stop(msg = "") {
@@ -617,6 +636,25 @@ $("goal").onclick = goals;
 $("pick").onclick = () => browse();
 $("sequence").onclick = () => sequence();
 $("language").onclick = lang;
+let previousTheme;
+$("themeSwitch").onclick = () => {
+  const night =
+    getComputedStyle(document.documentElement).colorScheme === "dark";
+  const wasDark =
+    previousTheme === "system"
+      ? dark.matches
+      : ["dark", "blue", "black"].includes(previousTheme);
+  const next =
+    previousTheme && wasDark !== night
+      ? previousTheme
+      : night
+        ? "light"
+        : "dark";
+  previousTheme = s.theme;
+  s.theme = next;
+  persist();
+  config();
+};
 $("focus").onclick = () => {
   const focus = document.body.classList.toggle("focus");
   if (focus) document.documentElement.requestFullscreen?.().catch(() => {});
@@ -1296,6 +1334,7 @@ function settings() {
       input.add(new Option(labels?.[i] ?? x, x, false, x === s[k])),
     );
     input.onchange = () => {
+      if (k === "theme") previousTheme = undefined;
       s[k] = opts[input.selectedIndex];
       persist();
       config();
