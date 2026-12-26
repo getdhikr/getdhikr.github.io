@@ -31,7 +31,7 @@ test("legacy migration only once", async ({ page }) => {
   await expect(page.locator("#count")).toHaveText("82");
 });
 test("layout, language and accessibility", async ({ page }) => {
-  await page.screenshot({ path: "/tmp/dhikr-mobile.png" });
+  await page.screenshot({ path: test.info().outputPath("dhikr-mobile.png") });
   const errors = (await new AxeBuilder({ page }).analyze()).violations;
   expect(errors.map((x) => x.id)).toEqual([]);
   await page.click("#language");

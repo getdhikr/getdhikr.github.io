@@ -369,3 +369,26 @@ Object.assign(words.ar, {
   monitor: "هذا المدخل لصوت النظام. اختر ميكروفونًا.",
   chooseMic: "استخدم تعلّم صوتي لاختيار مدخل آخر.",
 });
+Object.assign(words.tr, {
+  winMic:
+    "Windows’ta Ayarlar → Gizlilik ve güvenlik → Mikrofon bölümünde mikrofon erişimini ve masaüstü uygulamalarının erişimini açın. Tarayıcıda bu sayfa için mikrofona izin verin.",
+  busy: "Mikrofon başlatılamadı. Mikrofonu kullanan diğer uygulamaları kapatıp yeniden deneyin.",
+  changed: "Seçilen mikrofon bağlı değil. Varsayılan girişle tekrar deneyin.",
+  waitingSpeech:
+    "Tarayıcıdan tanıma sonucu gelmedi. Cihazda eşleştirmeyi deneyebilirsiniz.",
+});
+Object.assign(words.en, {
+  winMic:
+    "In Windows Settings → Privacy & security → Microphone, allow microphone access and access for desktop apps. Allow microphone use on this page in your browser.",
+  busy: "Cannot start microphone. Close other apps using it, then try again.",
+  changed: "Selected microphone disconnected. Retry with the default input.",
+  waitingSpeech: "No recognition result yet. Try matching on this device.",
+});
+Object.assign(words.ar, {
+  winMic:
+    "في إعدادات ويندوز، افتح الخصوصية والأمان ثم الميكروفون. اسمح بالوصول لتطبيقات سطح المكتب وللموقع في المتصفح.",
+  busy: "تعذر تشغيل الميكروفون. أغلق التطبيقات الأخرى وحاول مجدداً.",
+  changed:
+    "الميكروفون المحدد غير متصل. أعد المحاولة باستخدام الإدخال الافتراضي.",
+  waitingSpeech: "لم تصل نتيجة بعد. جرّب المطابقة على الجهاز.",
+});

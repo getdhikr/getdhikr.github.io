@@ -137,7 +137,13 @@ export class Listener {
       stream.getTracks()[0].onended = () => fail("device");
       if (pattern) {
         try {
-          await audio.audioWorklet.addModule("/frames.js");
+          const embedded = document.getElementById("frames-source");
+          // A data URL also works when a file:// document is offline.
+          const moduleURL = embedded
+            ? "data:text/javascript;charset=utf-8," +
+              encodeURIComponent(embedded.textContent)
+            : "/frames.js";
+          await audio.audioWorklet.addModule(moduleURL);
           if (!current()) return;
           const node = (this.node = new AudioWorkletNode(
             audio,
@@ -217,9 +223,24 @@ export class Listener {
       }
       begin();
     } catch (e) {
-      if (e.name === "OverconstrainedError" || e.name === "NotFoundError")
+      if (!current()) return;
+      if (
+        pattern &&
+        this.inputId &&
+        ["OverconstrainedError", "NotFoundError"].includes(e.name)
+      ) {
         this.inputId = "";
-      fail(e.name === "NotAllowedError" ? "denied" : "device");
+        this.templates.clear();
+        return fail("changed");
+      }
+      fail(
+        {
+          NotAllowedError: "denied",
+          SecurityError: "denied",
+          NotReadableError: "busy",
+          AbortError: "busy",
+        }[e.name] || "device",
+      );
     }
   }
 }

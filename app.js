@@ -31,6 +31,10 @@ let w,
   testing = false,
   tested = 0,
   lock;
+const portable = location.protocol === "file:";
+const windows = /Windows/i.test(
+  navigator.userAgentData?.platform || navigator.userAgent,
+);
 const data = await load(warn);
 s = data.state;
 days = data.history;
@@ -229,6 +233,7 @@ function render() {
 }
 function stop(msg = "") {
   clearTimeout(silenceTimeout);
+  clearTimeout(speechTimeout);
   $("inputInfo")?.remove();
 
   listener.stop();
@@ -325,7 +330,7 @@ function patternIntro(test) {
     ),
   );
 }
-let silenceTimeout;
+let silenceTimeout, speechTimeout;
 function inputInfo(status, test) {
   const info = el("div");
   info.id = "inputInfo";
@@ -373,10 +378,15 @@ function inputInfo(status, test) {
         listen(test);
       };
     }
-    const monitor = /monitor of|\.monitor|stereo mix|loopback/i.test(
-      track?.label || "",
-    );
-    if (monitor) warning.textContent = w.monitor;
+    const monitor =
+      /monitor of|\.monitor|stereo mix|stereo karışımı|stereomix|what u hear|loopback/i.test(
+        track?.label || "",
+      );
+    if (monitor) {
+      warning.textContent = w.monitor;
+      if (!s.pattern)
+        warning.append(btn(w.pattern, () => patternIntro(test), "mic"));
+    }
     silenceTimeout = setTimeout(() => {
       if (!isCurrent() || heard || monitor) return;
       warning.textContent = w.silent;
@@ -403,6 +413,22 @@ function listen(test = false) {
   const status = test ? $("testResult") : $("status");
   $("inputInfo")?.remove();
   const signal = inputInfo(status, test);
+  clearTimeout(speechTimeout);
+  const warnLater = () => {
+    clearTimeout(speechTimeout);
+    const token = listener.token;
+    speechTimeout = setTimeout(() => {
+      if (
+        listener.active &&
+        listener.token === token &&
+        !s.pattern &&
+        !status.querySelector("button")
+      ) {
+        status.textContent = w.waitingSpeech;
+        offerPattern(status, test);
+      }
+    }, 12000);
+  };
   listener
     .start(
       s,
@@ -445,7 +471,17 @@ function listen(test = false) {
             document.createElement("br"),
             el("small", "", w.patternHint),
           );
-        if (!listener.active) $("inputInfo")?.remove();
+        if (!s.pattern && ["wait", "listening"].includes(key)) warnLater();
+        if (!listener.active) {
+          clearTimeout(speechTimeout);
+          $("inputInfo")?.remove();
+          if (windows && ["denied", "device", "busy"].includes(key)) {
+            status.append(
+              document.createElement("br"),
+              el("small", "", w.winMic),
+            );
+          }
+        }
 
         render();
       },
@@ -483,6 +519,7 @@ function microphone(test = false) {
         "primary",
       ),
     );
+    content.append(btn(w.pattern, () => patternIntro(test), "mic"));
   } else listen(test);
 }
 $("mic").onclick = () => microphone();
@@ -1449,11 +1486,26 @@ window.onkeydown = (e) => {
     if (!e.repeat) $("tap").click();
   }
 };
+if (portable)
+  document.addEventListener("click", (e) => {
+    const license = e.target.closest('a[href="/lucide.txt"]');
+    if (!license) return;
+    e.preventDefault();
+    show("Lucide");
+    const text = el("pre");
+    text.style.whiteSpace = "pre-wrap";
+    text.textContent = $("license").content.textContent;
+    content.append(text);
+  });
 config();
 wake();
-if (location.hash === "#voice" || location.pathname === "/voice.html") {
+if (
+  (portable && !s.seen) ||
+  location.hash === "#voice" ||
+  location.pathname === "/voice.html"
+) {
   patternIntro(false);
-  history.replaceState(null, "", "/" + location.search);
+  if (!portable) history.replaceState(null, "", "/" + location.search);
 } else if (!s.seen) onboard();
 let shownDay = date();
 setInterval(() => {
@@ -1463,5 +1515,5 @@ setInterval(() => {
   }
 }, 30000);
 if (!navigator.onLine) window.onoffline();
-if (import.meta.env.PROD && "serviceWorker" in navigator)
+if (!portable && import.meta.env.PROD && "serviceWorker" in navigator)
   navigator.serviceWorker.register("/sw.js").catch(warn);

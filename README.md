@@ -57,4 +57,14 @@ Her zikir için ilk üç söyleyiş örnektir. Her söyleyişten sonra bir saniy
 
 Deneysel eşleştirme, 20 ms ses karelerinin frekans dağılımlarını dinamik zaman bükme yöntemiyle karşılaştırır. Sözcükleri veya konuşmacının kimliğini doğrulamaz. Birbirine benzer sesler, arka plan gürültüsü, uzun ifadeler ve duraksamadan yapılan tekrarlar hataya neden olabilir. Yaklaşık 10 saniyeden uzun bir söyleyiş desteklenmez. Ham ses diske yazılmaz. Öğrenilen örneklerin sayısal özellikleri sadece sekme belleğinde kalır. Ayarlardan temizleyin veya sayfayı yenileyin. Tarayıcı tanımasına geri dönmek için Ayarlar menüsünü kullanın.
 
-Ses akışı testi için eSpeak kurulu olmalıdır. Playwright farklı hızlarda yapay Türkçe konuşmayı Web Audio akışına gönderir. Fiziksel mikrofon gerekmez.
+Testler eSpeak ile önceden üretilmiş, kişisel veri içermeyen Türkçe ses örneklerini tests/fixtures/speech.json.gz dosyasından okur. Playwright farklı hızlarda yapay Türkçe konuşmayı Web Audio akışına gönderir. Fiziksel mikrofon gerekmez.
+
+## Windows 10 ve 11
+
+Web sürümünde HTTPS kullanın. Uygulamayı yerel sunucu kurmadan denemek için derlemeden çıkan `dist/GetDhikr.html` dosyasını bilgisayara kaydedip Chrome veya Edge ile açın. Sesimi öğret modunda işleme cihazda yapılır. Tarayıcıdan mikrofon izni verin ve açılır giriş listesinden doğru mikrofonu seçin. Stereo Mix sistemin oynattığı sesi alabilir.
+
+Windows 11 ayarlarında Gizlilik ve güvenlik → Mikrofon, Windows 10 ayarlarında Gizlilik → Mikrofon altında cihazın ve masaüstü uygulamalarının erişimini kontrol edin. Ses düzeyi görünmüyorsa Sistem → Ses → Giriş bölümünden mikrofonu test edin. Kurumsal cihazlarda izinler yönetici tarafından kısıtlanabilir.
+
+Yerel dosya açıldığında güncelleme ve PWA kurulumu yapılmaz. Dosyayı taşımak, yeniden adlandırmak veya farklı tarayıcı kullanmak geçmişin görünmemesine yol açabilir. Önce JSON yedeği alın.
+
+GitHub Actions Windows koşucusunda Chrome ve Edge için ayrı testler tanımlıdır. Testler yapay ses akışı, tarayıcının sanal giriş cihazı ve izin hatalarını kapsar. Fiziksel mikrofon performansı ayrıca sınanmalıdır.

@@ -1,10 +1,15 @@
+import { relative } from "node:path";
 import { readdirSync, writeFileSync, copyFileSync } from "node:fs";
 copyFileSync("dist/index.html", "dist/voice.html");
 const urls = [
   "/",
   ...readdirSync("dist", { recursive: true, withFileTypes: true })
     .filter((f) => f.isFile())
-    .map((f) => f.parentPath.replace(/^dist/, "") + "/" + f.name),
+    .map(
+      (f) =>
+        "/" +
+        relative("dist", f.parentPath + "/" + f.name).replaceAll("\\", "/"),
+    ),
 ];
 writeFileSync(
   "dist/sw.js",
