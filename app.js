@@ -228,6 +228,9 @@ function render() {
   }
 }
 function stop(msg = "") {
+  clearTimeout(silenceTimeout);
+  $("inputInfo")?.remove();
+
   listener.stop();
   testing = false;
   $("status").textContent = msg;
@@ -322,11 +325,84 @@ function patternIntro(test) {
     ),
   );
 }
+let silenceTimeout;
+function inputInfo(status, test) {
+  const info = el("div");
+  info.id = "inputInfo";
+  const meter = el("meter");
+  meter.setAttribute("aria-label", w.micLevel);
+  const warning = el("small");
+  warning.setAttribute("role", "status");
+  const label = el("label");
+  const source = el("select");
+  label.textContent = w.inputName;
+  label.hidden = true;
+  label.append(source);
+  info.append(label, meter, warning);
+  status.after(info);
+  const token = listener.token + 1;
+  let heard = false,
+    loaded = false;
+  const isCurrent = () =>
+    listener.token === token && listener.active && info.isConnected;
+  async function loadDevices() {
+    const track = listener.stream?.getAudioTracks?.()[0];
+    const devices = await navigator.mediaDevices
+      .enumerateDevices()
+      .catch(() => []);
+    if (!isCurrent()) return;
+    const mics = devices.filter((d) => d.kind === "audioinput" && d.deviceId);
+    const active =
+      track?.getSettings?.().deviceId || listener.inputId || "default";
+    if (s.pattern && mics.length) {
+      label.hidden = false;
+      for (const [n, m] of mics.entries()) {
+        source.add(
+          new Option(
+            m.label || w.inputName + " " + (n + 1),
+            m.deviceId,
+            false,
+            m.deviceId === active,
+          ),
+        );
+      }
+      source.onchange = () => {
+        listener.inputId = source.value;
+        listener.templates.clear();
+        stop();
+        listen(test);
+      };
+    }
+    const monitor = /monitor of|\.monitor|stereo mix|loopback/i.test(
+      track?.label || "",
+    );
+    if (monitor) warning.textContent = w.monitor;
+    silenceTimeout = setTimeout(() => {
+      if (!isCurrent() || heard || monitor) return;
+      warning.textContent = w.silent;
+      if (!s.pattern)
+        warning.append(btn(w.pattern, () => patternIntro(test), "mic"));
+    }, 4500);
+  }
+  return (v) => {
+    if (!isCurrent()) return;
+    if (!loaded) {
+      loaded = true;
+      loadDevices();
+    }
+    if (v > 0.045 && !heard) {
+      heard = true;
+      if (warning.textContent.startsWith(w.silent)) warning.replaceChildren();
+    }
+    meter.value = Math.min(1, v * 2);
+  };
+}
 function listen(test = false) {
   testing = test;
   tested = 0;
   const status = test ? $("testResult") : $("status");
-  const meter = test ? $("level") : null;
+  $("inputInfo")?.remove();
+  const signal = inputInfo(status, test);
   listener
     .start(
       s,
@@ -336,7 +412,7 @@ function listen(test = false) {
         tested++;
         if (tested === 3) {
           stop();
-          if (meter) meter.hidden = true;
+
           status.textContent = "✓ 3 / 3";
           return false;
         }
@@ -369,12 +445,12 @@ function listen(test = false) {
             document.createElement("br"),
             el("small", "", w.patternHint),
           );
-        if (meter) meter.hidden = !listener.active;
+        if (!listener.active) $("inputInfo")?.remove();
 
         render();
       },
       (v) => {
-        if (meter) meter.value = v;
+        signal(v);
         if (!s.reduce)
           document
             .querySelectorAll(".wave i")
@@ -415,10 +491,7 @@ function calibrate() {
     w.test,
     "<p>" + w.say + '</p><h2 id="testResult" role="status">0 / 3</h2>',
   );
-  const meter = el("meter");
-  meter.id = "level";
-  meter.hidden = true;
-  meter.setAttribute("aria-label", w.micLevel);
+
   if (s.pattern)
     content.append(
       el(
@@ -428,14 +501,13 @@ function calibrate() {
       ),
     );
   content.append(
-    meter,
     document.createElement("br"),
     btn(w.start, () => microphone(true), "mic", "primary"),
     btn(
       w.stop,
       () => {
         stop();
-        meter.hidden = true;
+
         $("testResult").textContent = tested + " / 3 · " + w.paused;
       },
       "square",
@@ -1379,9 +1451,9 @@ window.onkeydown = (e) => {
 };
 config();
 wake();
-if (location.hash === "#voice") {
+if (location.hash === "#voice" || location.pathname === "/voice.html") {
   patternIntro(false);
-  history.replaceState(null, "", location.pathname + location.search);
+  history.replaceState(null, "", "/" + location.search);
 } else if (!s.seen) onboard();
 let shownDay = date();
 setInterval(() => {

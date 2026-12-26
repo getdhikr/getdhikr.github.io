@@ -349,3 +349,23 @@ Object.assign(words.ar, {
   micLevel: "مستوى الميكروفون",
   privateMode: "يبقى الصوت في هذه الصفحة.",
 });
+Object.assign(words.tr, {
+  inputName: "Mikrofon",
+  silent:
+    "Ses algılanmıyor. Mikrofonun sessizde olmadığını ve doğru girişin seçildiğini kontrol edin.",
+  monitor: "Bu giriş bilgisayarın çıkış sesini dinliyor. Mikrofon seçin.",
+  chooseMic: "Farklı bir giriş seçmek için Sesimi öğret modunu kullanın.",
+});
+Object.assign(words.en, {
+  inputName: "Microphone",
+  silent:
+    "No sound detected. Check the selected input and microphone mute switch.",
+  monitor: "This input monitors system audio. Choose a microphone.",
+  chooseMic: "Use Learn my voice to select a different input.",
+});
+Object.assign(words.ar, {
+  inputName: "الميكروفون",
+  silent: "لا يوجد صوت. تحقق من الميكروفون وإعدادات الكتم.",
+  monitor: "هذا المدخل لصوت النظام. اختر ميكروفونًا.",
+  chooseMic: "استخدم تعلّم صوتي لاختيار مدخل آخر.",
+});

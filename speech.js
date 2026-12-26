@@ -12,6 +12,7 @@ export const pack = (lang) => Engine.available(options(lang));
 export const install = (lang) => Engine.install(options(lang));
 export class Listener {
   templates = new Map();
+  inputId = "";
   token = 0;
   active = false;
   stop() {
@@ -120,6 +121,9 @@ export class Listener {
       if (!current()) return;
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: {
+          ...(pattern && this.inputId
+            ? { deviceId: { exact: this.inputId } }
+            : {}),
           noiseSuppression: settings.noise,
           echoCancellation: true,
           autoGainControl: true,
@@ -213,6 +217,8 @@ export class Listener {
       }
       begin();
     } catch (e) {
+      if (e.name === "OverconstrainedError" || e.name === "NotFoundError")
+        this.inputId = "";
       fail(e.name === "NotAllowedError" ? "denied" : "device");
     }
   }

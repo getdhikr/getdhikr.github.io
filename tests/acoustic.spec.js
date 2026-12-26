@@ -100,3 +100,35 @@ test("voice shortcut waits for user gesture", async ({ page }) => {
   await page.click("dialog .primary");
   await expect(page.locator("#status")).toContainText("mikrofon izni");
 });
+test("4173 voice entry, silent input warning and microphone change", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    navigator.mediaDevices.enumerateDevices = async () =>
+      ["default", "internal"].map((deviceId) => ({
+        deviceId,
+        kind: "audioinput",
+        label: deviceId,
+      }));
+    navigator.mediaDevices.getUserMedia = async ({ audio }) => {
+      window.selected = audio.deviceId?.exact || "default";
+      const ctx = new AudioContext();
+      await ctx.resume();
+      window.testDestination = ctx.createMediaStreamDestination();
+      return window.testDestination.stream;
+    };
+  });
+  await page.goto("/voice.html");
+  await page.click("dialog .primary");
+  await expect(page.locator("#inputInfo small")).toContainText(
+    "Ses algılanmıyor",
+    { timeout: 8000 },
+  );
+  await page.selectOption("#inputInfo select", "internal");
+  await expect
+    .poll(() => page.evaluate(() => window.selected))
+    .toBe("internal");
+  await expect(page.locator("#count")).toHaveText("0");
+  await page.click("#mic");
+  await expect(page.locator("#inputInfo")).toHaveCount(0);
+});

@@ -419,3 +419,18 @@ meter {
 #testResult {
   font-size: 1.05rem;
 }
+#inputInfo {
+  width: min(100%, 330px);
+  margin: 0 auto 10px;
+}
+#inputInfo label {
+  font-size: 0.85rem;
+  border: 0;
+}
+#inputInfo select {
+  max-width: 68%;
+  text-overflow: ellipsis;
+}
+#inputInfo small {
+  display: block;
+}
