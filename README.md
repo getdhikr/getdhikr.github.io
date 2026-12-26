@@ -1,0 +1,50 @@
+# GetDhikr
+
+Sesinizle veya halkaya dokunarak zikir sayın. Hesap gerekmez. Bu sürüm GitHub Pages kök adresi için hazırlanmış bir Vite uygulamasıdır.
+
+## Çalıştırma
+
+Node.js 24 ve npm gerekir.
+
+```sh
+npm ci
+npm run dev
+npm run lint
+npm test
+npm run build
+npx playwright install chromium
+npm run e2e
+npm run preview
+```
+
+Kurulu Chromium kullanmak için `CHROME=/usr/bin/chromium npm run e2e` çalıştırın. Mikrofon ve servis çalışanı için HTTPS veya localhost kullanın. Kaynak index.html dosyasını doğrudan açmak yerine derlenmiş dist dizinini sunun.
+
+## Kullanım
+
+1. Zikir adına dokunup bir ifade veya sıralama seçin. Hedef düğmesi tekrar sayısını değiştirir. Sıralamalar kendi hedeflerini kullanır.
+2. Ayarlar altında ses tanıma dilini seçin. Türkçe ve Arapça seçeneklerini mikrofon testiyle deneyebilirsiniz. Testte üç defa Sübhanallah söyleyin. Gerçek sayaç değişmez.
+3. Sesle say düğmesiyle dinlemeyi başlatın. Tarayıcının iznini onaylayın. Karma modda halkaya dokunarak eksik tekrar ekleyebilirsiniz. Geri al son işlemi düzeltir. Sıfırla geçmişi silmez.
+4. Ekran değiştirme veya sekmeyi gizleme dinlemeyi durdurur. Odak modu için genişletme simgesini kullanın. Ekranı açık tutma cihaz iznine bağlıdır.
+5. Tarayıcı menüsünden ana ekrana ekleyebilirsiniz. İlk başarılı yüklemeden sonra manuel sayaç, ayarlar, kütüphane ve geçmiş çevrimdışı çalışır. Yeni sürüm eski sekmeler kapandıktan sonra devreye girer.
+
+## Tanıma ve mahremiyet
+
+speech.js Web Speech API kullanır. Web Audio API ayrı bir akışta ses seviyesi gösterir. Gürültü azaltma isteğinin tanıma motoruna uygulanması garanti edilemez. Tarayıcı, sesi kendi çevrimiçi tanıma servisine gönderebilir. GetDhikr ses veya konuşma dökümü kaydetmez. Uygulama konuşmacı kimliği doğrulamaz.
+
+Destek varsa ayarlardan tarayıcı dil paketini kurup yalnızca cihazda işlemeyi açabilirsiniz. Bu mod çevrimiçi motora kendiliğinden geçmez. Paket boyutu ve kaldırma tarayıcının denetimindedir. Bağımsız Whisper veya Vosk paketi yoktur. Tanıma kullanılamazsa karma veya dokunma modunu seçin.
+
+recognition.ts kesinleşmiş sonuçları oturumdaki sıra numarasına göre bir kez işler. Eşleşmeler tam kelime dizileri üzerinden yapılır. Geçici dökümler kaydedilmez. Tarayıcı aynı sesi ayrı kesin sonuçlar halinde döndürürse fazladan sayım olabilir. Benzer telaffuzlar, ortam konuşmaları ve hızlı tekrarlar sonucu etkiler. Tarayıcı testlerinde tanıma olayları simüle edilir. Gerçek cihaz doğruluğu için sessiz ve gürültülü ortamlarda bilinen sayıda tekrar, eksik ve fazla sayım, gecikme ve uzun oturumların ayrıca ölçülmesi gerekir.
+
+## Veriler
+
+Tercihler ve mevcut sayaçlar localStorage içinde getdhikr-v2 anahtarıyla tutulur. İlk geçişte zikirmatik anahtarından altı eski sayaç alınır. Eski sayılar günlük istatistiğe eklenmez. Günlük sayımlar ve hedefler IndexedDB içindedir. Aktif süre bir dakikadan kısa ardışık sayım aralıklarından tahmin edilir. Geçmiş günlük toplamlardır. CSV tarih, kimlik, dokunma ve sesli sayıları içerir. JSON yedek tüm kayıtları taşır. Yedek yüklemek mevcut kayıtları değiştirir. Tarayıcı verilerini silmeden önce yedek alın.
+
+## Katkı
+
+- library.js içinde yeni bir satırı sona ekleyin. Kalıcı kimlikler için mevcut sırayı koruyun. Alanlar okunuş, Arapça, Türkçe anlam, İngilizce anlam, dik çizgiyle ayrılmış varyantlar ve varsa ayet numarasıdır. Kaynak ve dil kontrolü yapın. Kategoriler örnek listelerdir. Sayısal hedefler kişisel tercihtir.
+- languages.js temel sayaç ve gezinmeyi 55 dilde sunar. locales.js eski çevirileri korur. words.js ek ekranları Türkçe, İngilizce ve Arapça içerir. Diğer dillerde İngilizce geri dönüş ve uyumlu cihazlarda isteğe bağlı tarayıcı çevirisi vardır. Çeviri yalnızca sabit arayüz ifadelerini işler. RTL dilleri için app.js içindeki yön seçimini güncelleyin.
+- Değişikliklerle birlikte tests altına test ekleyin. Lucide simge lisansı public/lucide.txt içindedir. Bağımlılık lisansları kendi paketlerinde bulunur.
+
+## Yayın
+
+GitHub depo ayarlarında Pages kaynağı olarak GitHub Actions seçilmelidir. main dalına gönderim veya manuel workflow çalıştırması testlerden sonra dist içeriğini yayımlar. Kök dizinden doğrudan dal yayını kaynak uygulamayı derlemez. Statik bir sunucuya elle kurarken dist içeriğini kök dizine koyun. Anahtar veya kişisel erişim belirteci koda eklenmemelidir.

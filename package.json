@@ -1,0 +1,26 @@
+{
+  "name": "getdhikr",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "check": "tsc --strict --target es2022 --module esnext --noEmit recognition.ts && node --check app.js && node --check speech.js",
+    "test": "node --test tests/*.test.js",
+    "build": "npm run lint && npm run check && vite build && node cache.js",
+    "preview": "vite preview",
+    "e2e": "playwright test",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "lucide-static": "^1.96.0",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

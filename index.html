@@ -1,112 +1,71 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Zikirmatik</title>
-<meta name="description" content="Ücretsiz online zikirmatik. Sayınız tarayıcınızda saklanır.">
-<meta name="theme-color" content="#0f3d33">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230f3d33'/><circle cx='16' cy='16' r='8' fill='none' stroke='%23e3c27a' stroke-width='3'/></svg>">
-<style>
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;min-height:100dvh;background:#0f3d33;color:#f5f0e3;font-family:system-ui,sans-serif;display:flex;justify-content:center}
-main{width:100%;max-width:420px;padding:24px 20px;display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center}
-h1{margin:0;font-size:1.3rem;font-weight:600}
-label{display:block;font-size:.9rem;color:#c5d5cd;text-align:start}
-#lang{width:auto;align-self:flex-end;margin:0;padding:8px 10px;font-size:.95rem}
-.row{display:grid;grid-template-columns:2fr 1fr;gap:12px;width:100%}
-select{width:100%;margin-top:6px;padding:12px;font-size:1rem;border-radius:10px;border:1px solid #4d7a6d;background:#174d41;color:#f5f0e3}
-#arabic{font-size:1.9rem;line-height:1.7;min-height:3.2rem;color:#e3c27a}
-#tap{width:min(72vw,270px);aspect-ratio:1;border-radius:50%;border:0;padding:10px;cursor:pointer;color:inherit;font:inherit;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;background:conic-gradient(#e3c27a var(--p,0%),#2b6455 0)}
-#tap>span{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:#174d41}
-#tap:active>span{background:#1e5b4d}
-#count{font-size:4.5rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
-#goalText{margin-top:8px;color:#c5d5cd}
-#status{min-height:1.5rem;margin:0;color:#e3c27a}
-.actions{display:flex;gap:12px}
-.actions button{min-height:44px;padding:10px 20px;font-size:1rem;border-radius:10px;border:1px solid #4d7a6d;background:none;color:inherit;cursor:pointer}
-:focus-visible{outline:3px solid #fff;outline-offset:3px}
-footer{font-size:.85rem;color:#c5d5cd}
-</style>
-</head>
-<body>
-<main>
-<select id="lang" aria-label="Language"></select>
-<h1 id="title">Zikirmatik</h1>
-<div class="row">
-<label><span id="lDhikr">Zikir</span><select id="dhikr"></select></label>
-<label><span id="lGoal">Hedef</span><select id="goal"><option value="33">33</option><option value="99">99</option><option value="100">100</option><option value="0" id="noGoal">Yok</option></select></label>
-</div>
-<div id="arabic" lang="ar" dir="rtl"></div>
-<button id="tap" type="button" aria-label="Say"><span><span id="count">0</span><span id="goalText" dir="ltr"></span></span></button>
-<p id="status" role="status"></p>
-<div class="actions"><button id="undo" type="button">Geri al</button><button id="reset" type="button">Sıfırla</button></div>
-<footer id="saved">Sayınız yalnızca bu tarayıcıda saklanır.</footer>
-</main>
-<script>
-const ARABIC=["سُبْحَانَ اللّٰهِ","اَلْحَمْدُ لِلّٰهِ","اَللّٰهُ أَكْبَرُ","لَا إِلٰهَ إِلَّا اللّٰهُ","أَسْتَغْفِرُ اللّٰهَ","اَللّٰهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ"];
-const LATIN=["SubhanAllah","Alhamdulillah","Allahu Akbar","La ilaha illallah","Astaghfirullah","Salawat"];
-const RTL=["ar","ur","fa"];
-// [dil adı, başlık, zikir, hedef, hedef yok, say, geri al, sıfırla, onay sorusu, saklama notu, tamamlanan tur, zikir adları]
-const L={
-tr:["Türkçe","Zikirmatik","Zikir","Hedef","Yok","Say","Geri al","Sıfırla","Bu zikrin sayısı sıfırlansın mı?","Sayınız yalnızca bu tarayıcıda saklanır.","Tamamlanan tur",["Sübhânallah","Elhamdülillâh","Allâhu Ekber","Lâ ilâhe illallah","Estağfirullah","Salavat"]],
-en:["English","Dhikr Counter","Dhikr","Goal","None","Count","Undo","Reset","Reset the count for this dhikr?","Your count is stored only in this browser.","Rounds completed",LATIN],
-ar:["العربية","عدّاد الذكر","الذكر","الهدف","بدون","عُدّ","تراجع","تصفير","هل تريد تصفير عدد هذا الذكر؟","يُحفظ العدد في هذا المتصفح فقط.","الجولات المكتملة",["سبحان الله","الحمد لله","الله أكبر","لا إله إلا الله","أستغفر الله","الصلاة على النبي"]],
-ru:["Русский","Счётчик зикра","Зикр","Цель","Нет","Считать","Отменить","Сбросить","Сбросить счёт для этого зикра?","Счёт хранится только в этом браузере.","Завершено кругов",["СубханаЛлах","Альхамдулиллях","Аллаху Акбар","Ля иляха илляЛлах","Астагфируллах","Салават"]],
-de:["Deutsch","Dhikr-Zähler","Dhikr","Ziel","Keins","Zählen","Rückgängig","Zurücksetzen","Zähler für diesen Dhikr zurücksetzen?","Dein Zählerstand wird nur in diesem Browser gespeichert.","Abgeschlossene Runden",LATIN],
-fr:["Français","Compteur de dhikr","Dhikr","Objectif","Aucun","Compter","Annuler","Réinitialiser","Réinitialiser le compteur de ce dhikr ?","Votre compteur est enregistré uniquement dans ce navigateur.","Séries terminées",LATIN],
-es:["Español","Contador de dhikr","Dhikr","Objetivo","Ninguno","Contar","Deshacer","Reiniciar","¿Reiniciar el contador de este dhikr?","Tu contador se guarda solo en este navegador.","Rondas completadas",LATIN],
-pt:["Português","Contador de dhikr","Dhikr","Meta","Nenhuma","Contar","Desfazer","Zerar","Zerar a contagem deste dhikr?","Sua contagem fica salva apenas neste navegador.","Rodadas concluídas",LATIN],
-it:["Italiano","Contatore di dhikr","Dhikr","Obiettivo","Nessuno","Conta","Annulla","Azzera","Azzerare il conteggio di questo dhikr?","Il conteggio è salvato solo in questo browser.","Giri completati",LATIN],
-nl:["Nederlands","Dhikr-teller","Dhikr","Doel","Geen","Tellen","Ongedaan maken","Resetten","De teller voor deze dhikr resetten?","Je telling wordt alleen in deze browser bewaard.","Voltooide rondes",LATIN],
-id:["Bahasa Indonesia","Penghitung Zikir","Zikir","Target","Tidak ada","Hitung","Urungkan","Atur ulang","Atur ulang hitungan zikir ini?","Hitungan hanya disimpan di browser ini.","Putaran selesai",["Subhanallah","Alhamdulillah","Allahu Akbar","La ilaha illallah","Astaghfirullah","Selawat"]],
-ms:["Bahasa Melayu","Pengira Zikir","Zikir","Sasaran","Tiada","Kira","Buat asal","Set semula","Set semula kiraan zikir ini?","Kiraan hanya disimpan dalam pelayar ini.","Pusingan selesai",["Subhanallah","Alhamdulillah","Allahu Akbar","La ilaha illallah","Astaghfirullah","Selawat"]],
-ur:["اردو","ذکر کاؤنٹر","ذکر","ہدف","کوئی نہیں","گنیں","واپس","صفر کریں","کیا اس ذکر کی گنتی صفر کر دی جائے؟","آپ کی گنتی صرف اسی براؤزر میں محفوظ ہوتی ہے۔","مکمل دور",["سبحان اللہ","الحمد للہ","اللہ اکبر","لا الہ الا اللہ","استغفر اللہ","درود شریف"]],
-fa:["فارسی","ذکرشمار","ذکر","هدف","بدون هدف","شمارش","واگرد","صفر کردن","شمارش این ذکر صفر شود؟","شمارش شما فقط در همین مرورگر ذخیره می‌شود.","دورهای کامل‌شده",["سبحان الله","الحمد لله","الله اکبر","لا اله الا الله","استغفر الله","صلوات"]],
-hi:["हिन्दी","ज़िक्र काउंटर","ज़िक्र","लक्ष्य","कोई नहीं","गिनें","वापस लें","रीसेट करें","इस ज़िक्र की गिनती रीसेट करें?","आपकी गिनती केवल इसी ब्राउज़र में सहेजी जाती है।","पूरे हुए दौर",["सुब्हानल्लाह","अल्हम्दुलिल्लाह","अल्लाहु अकबर","ला इलाहा इल्लल्लाह","अस्तग़फ़िरुल्लाह","दुरूद शरीफ़"]],
-bn:["বাংলা","জিকির কাউন্টার","জিকির","লক্ষ্য","নেই","গণনা করুন","ফিরিয়ে নিন","রিসেট","এই জিকিরের গণনা রিসেট করবেন?","আপনার গণনা শুধু এই ব্রাউজারে সংরক্ষিত থাকে।","সম্পন্ন রাউন্ড",["সুবহানাল্লাহ","আলহামদুলিল্লাহ","আল্লাহু আকবার","লা ইলাহা ইল্লাল্লাহ","আস্তাগফিরুল্লাহ","দরুদ শরীফ"]],
-az:["Azərbaycanca","Zikr sayğacı","Zikr","Hədəf","Yoxdur","Say","Geri al","Sıfırla","Bu zikrin sayı sıfırlansın?","Sayınız yalnız bu brauzerdə saxlanılır.","Tamamlanan dövrə",["Sübhanallah","Əlhəmdülillah","Allahu Əkbər","Lə iləhə illəllah","Əstəğfirullah","Salavat"]],
-uz:["Oʻzbekcha","Zikr hisoblagichi","Zikr","Maqsad","Yoʻq","Sanash","Bekor qilish","Nolga tushirish","Bu zikr hisobi nolga tushirilsinmi?","Hisobingiz faqat shu brauzerda saqlanadi.","Tugallangan davralar",["Subhanalloh","Alhamdulillah","Allohu Akbar","La ilaha illalloh","Astagʻfirulloh","Salavot"]],
-kk:["Қазақша","Зікір санағыш","Зікір","Мақсат","Жоқ","Санау","Қайтару","Нөлдеу","Осы зікірдің саны нөлденсін бе?","Саныңыз тек осы браузерде сақталады.","Аяқталған айналым",["Субханаллаһ","Әлхамдулиллаһ","Аллаһу Әкбар","Лә иләһә илләллаһ","Астағфируллаһ","Салауат"]],
-bs:["Bosanski","Brojač zikra","Zikr","Cilj","Bez cilja","Broji","Poništi","Vrati na nulu","Vratiti brojač ovog zikra na nulu?","Vaš broj se čuva samo u ovom pregledniku.","Završeni krugovi",["Subhanallah","Elhamdulillah","Allahu ekber","La ilahe illallah","Estagfirullah","Salavat"]],
-sq:["Shqip","Numërues dhikri","Dhikri","Synimi","Asnjë","Numëro","Zhbëj","Rivendos","Të rivendoset numërimi i këtij dhikri?","Numërimi ruhet vetëm në këtë shfletues.","Raunde të përfunduara",["Subhanallah","Elhamdulilah","Allahu Ekber","La ilahe ilallah","Estagfirullah","Salavat"]],
-sw:["Kiswahili","Kihesabu Dhikri","Dhikri","Lengo","Hakuna","Hesabu","Tendua","Anza upya","Uanze upya hesabu ya dhikri hii?","Hesabu yako huhifadhiwa kwenye kivinjari hiki pekee.","Mizunguko iliyokamilika",["Subhanallah","Alhamdulillah","Allahu Akbar","La ilaha illallah","Astaghfirullah","Swala ya Mtume"]],
-zh:["中文","赞念计数器","赞念","目标","无","计数","撤销","清零","要将此赞念的计数清零吗？","计数仅保存在此浏览器中。","已完成轮数",["苏布哈南拉","艾勒哈姆杜林拉","安拉胡艾克拜尔","俩伊俩海印兰拉","艾斯泰格菲鲁拉","赞圣"]]
-};
-const $=id=>document.getElementById(id), KEY="zikirmatik";
-const guess=()=>{for(const x of navigator.languages||[]){const c=x.toLowerCase().split("-")[0];if(Object.hasOwn(L,c))return c}return "en"};
-let s={i:0,goal:33,lang:guess(),counts:{}};
-try{const o=JSON.parse(localStorage.getItem(KEY));
-  if(o){if(ARABIC[o.i])s.i=o.i;if(Object.hasOwn(L,o.lang))s.lang=o.lang;if([0,33,99,100].includes(o.goal))s.goal=o.goal;
-    ARABIC.forEach((_,i)=>{const n=o.counts&&o.counts[i];if(Number.isInteger(n)&&n>0)s.counts[i]=n})}}catch(e){}
-ARABIC.forEach((_,i)=>$("dhikr").add(new Option("",i)));
-for(const c in L)$("lang").add(new Option(L[c][0],c));
-function setLang(){
-  const w=L[s.lang],h=document.documentElement;
-  h.lang=s.lang;h.dir=RTL.includes(s.lang)?"rtl":"ltr";$("lang").value=s.lang;
-  document.title=$("title").textContent=w[1];
-  $("lDhikr").textContent=w[2];$("lGoal").textContent=w[3];$("noGoal").textContent=w[4];
-  $("tap").setAttribute("aria-label",w[5]);$("undo").textContent=w[6];$("reset").textContent=w[7];$("saved").textContent=w[9];
-  w[11].forEach((n,i)=>$("dhikr").options[i].text=n);
-}
-function render(){
-  const n=s.counts[s.i]||0,g=s.goal;
-  $("dhikr").value=s.i;$("goal").value=g;$("arabic").textContent=ARABIC[s.i];
-  $("count").textContent=n;
-  const inRound=g?(n&&n%g===0?g:n%g):0;
-  $("goalText").textContent=g?inRound+" / "+g:"";
-  $("tap").style.setProperty("--p",g?inRound/g*100+"%":"0%");
-  $("status").textContent=g&&n>=g?L[s.lang][10]+": "+Math.floor(n/g):"";
-  try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}
-}
-$("tap").onclick=()=>{const n=s.counts[s.i]=(s.counts[s.i]||0)+1;render();
-  if(navigator.vibrate)navigator.vibrate(s.goal&&n%s.goal===0?200:15)};
-$("undo").onclick=()=>{s.counts[s.i]=Math.max(0,(s.counts[s.i]||0)-1);render()};
-$("reset").onclick=()=>{if((s.counts[s.i]||0)&&confirm(L[s.lang][8])){s.counts[s.i]=0;render()}};
-$("lang").onchange=e=>{s.lang=e.target.value;setLang();render()};
-$("dhikr").onchange=e=>{s.i=+e.target.value;render()};
-$("goal").onchange=e=>{s.goal=+e.target.value;render()};
-setLang();render();
-</script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>GetDhikr – Sesli Zikirmatik ve Otomatik Zikir Sayacı</title>
+    <meta
+      name="description"
+      content="Zikrinizi sesle veya dokunarak sayın. Ücretsiz, çok dilli, üyelik gerektirmeyen dijital zikirmatik."
+    />
+    <meta name="theme-color" content="#176b55" />
+    <link rel="canonical" href="https://getdhikr.github.io/" />
+    <link rel="icon" href="/logo.svg" />
+    <link rel="apple-touch-icon" href="/192.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta property="og:title" content="GetDhikr · Sesli Zikirmatik" />
+    <meta property="og:image" content="https://getdhikr.github.io/share.png" />
+    <meta property="og:url" content="https://getdhikr.github.io/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "GetDhikr",
+        "url": "https://getdhikr.github.io/",
+        "operatingSystem": "Web",
+        "applicationCategory": "LifestyleApplication"
+      }
+    </script>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <h1><img src="/logo.svg" width="37" height="37" alt="" />GetDhikr</h1>
+      <button id="language"></button><button id="focus"></button>
+    </header>
+    <main>
+      <div id="today"></div>
+      <button id="pick"></button>
+      <div id="arabic" lang="ar" dir="rtl"></div>
+      <div id="meaning"></div>
+      <button id="sequence" hidden></button>
+      <button id="tap" dir="ltr">
+        <svg viewBox="0 0 260 260" aria-hidden="true">
+          <circle cx="130" cy="130" r="121" />
+          <circle id="progress" cx="130" cy="130" r="121" pathLength="100" />
+        </svg>
+        <span id="count"></span><span id="ratio"></span>
+      </button>
+      <button id="goal"></button>
+      <div id="status" role="status"></div>
+      <button id="mic" class="primary"></button>
+      <div class="row" id="actions">
+        <button id="undo"></button><button id="reset"></button>
+      </div>
+      <div id="warning" role="alert"></div>
+    </main>
+    <nav></nav>
+    <dialog aria-labelledby="heading">
+      <section>
+        <h2 id="heading"></h2>
+        <button id="close"></button>
+      </section>
+      <div id="content"></div>
+    </dialog>
+    <script type="module" src="/app.js"></script>
+  </body>
 </html>
