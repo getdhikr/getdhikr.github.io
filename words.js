@@ -57,7 +57,7 @@ const en = {
   manual: "Tap",
   days: "Days",
   startHere:
-    "Tap the circle or start voice counting. Select the title to change dhikr.",
+    "Tap the beads or start voice counting. Select the title to change dhikr.",
   skip: "Skip",
   download:
     "The browser manages storage and removal. File size is not reported. A connection may be needed.",
@@ -137,7 +137,7 @@ const tr = {
   manual: "Dokunma",
   days: "Gün",
   startHere:
-    "Halkaya dokunun veya sesle sayımı başlatın. Zikri değiştirmek için adına dokunun.",
+    "Tesbihe dokunun veya sesle sayımı başlatın. Zikri değiştirmek için adına dokunun.",
   skip: "Atla",
   download:
     "Paketi tarayıcı yönetir ve kaldırır. Dosya boyutu bildirilmiyor. İnternet gerekebilir.",
@@ -215,7 +215,7 @@ const ar = {
   manual: "باللمس",
   days: "أيام",
   startHere:
-    "اضغط على الدائرة أو ابدأ العد بالصوت. اضغط على اسم الذكر لتغييره.",
+    "اضغط على المسبحة أو ابدأ العد بالصوت. اضغط على اسم الذكر لتغييره.",
   skip: "تخطي",
   download: "يدير المتصفح الحزمة. قد يتطلب التنزيل اتصالاً.",
   ready: "جاهز",
@@ -262,7 +262,7 @@ Object.assign(words.tr, {
   exact: "Tam ifade",
   balanced: "Telaffuz çeşitleri",
   guideText:
-    "Zikri seçip hedef belirleyin. Mikrofonu bir kez başlatın ve normal hızda zikredin. Yalnızca tamamlanan ifadeler sayılır. Düzeltmek için geri alın veya halkaya dokunun. Ekran değiştirdiğinizde mikrofon duraklar.",
+    "Zikri seçip hedef belirleyin. Mikrofonu bir kez başlatın ve normal hızda zikredin. Yalnızca tamamlanan ifadeler sayılır. Düzeltmek için geri alın veya tesbihe dokunun. Ekran değiştirdiğinizde mikrofon duraklar.",
   translate: "Kalan metinleri bu cihazda çevir",
 });
 Object.assign(words.ar, {
@@ -392,3 +392,6 @@ Object.assign(words.ar, {
     "الميكروفون المحدد غير متصل. أعد المحاولة باستخدام الإدخال الافتراضي.",
   waitingSpeech: "لم تصل نتيجة بعد. جرّب المطابقة على الجهاز.",
 });
+
+words.tr.touch = "Saymak için dokun";
+words.ar.touch = "اضغط للعد";

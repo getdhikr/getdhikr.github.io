@@ -3,7 +3,6 @@ import AxeBuilder from "@axe-core/playwright";
 test.beforeEach(async ({ page }) => {
   page.on("pageerror", (e) => console.error(e));
   await page.goto("/");
-  await page.getByText("Atla", { exact: true }).click();
 });
 test("manual, undo, offline", async ({ page, context }) => {
   await page.click("#tap");
@@ -164,4 +163,22 @@ test("JSON backup, reset and restore", async ({ page }) => {
   await settings.click();
   await page.locator("[type=file]").setInputFiles(file);
   await expect(page.locator("#count")).toHaveText("1");
+});
+test("beads and numerals advance the same count, and undo restores the strand", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.locator("#strand i:visible")).toHaveCount(33);
+  await page.click("#beads");
+  await page.click("#count");
+  await expect(page.locator("#count")).toHaveText("2");
+  await expect(page.locator("#strand .passed")).toHaveCount(2);
+  await page.click("#undo");
+  await expect(page.locator("#strand .passed")).toHaveCount(1);
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await page.click("#focus");
+  await expect(page.locator("#panorama")).toBeHidden();
+  await page.click("#tap");
+  await expect(page.locator("#count")).toHaveText("2");
 });

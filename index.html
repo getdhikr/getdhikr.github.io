@@ -33,32 +33,41 @@
     <link rel="stylesheet" href="/style.css" />
   </head>
   <body>
+    <canvas id="panorama" aria-hidden="true"></canvas>
     <header>
-      <h1><img src="/logo.svg" width="37" height="37" alt="" />GetDhikr</h1>
-      <button id="language"></button><button id="focus"></button>
+      <h1><img src="/logo.svg" width="40" height="40" alt="" />GetDhikr</h1>
+      <nav></nav>
+      <div class="tools">
+        <button id="language"></button><button id="focus"></button>
+      </div>
     </header>
     <main>
-      <div id="today"></div>
-      <button id="pick"></button>
-      <div id="arabic" lang="ar" dir="rtl"></div>
-      <div id="meaning"></div>
-      <button id="sequence" hidden></button>
-      <button id="tap" dir="ltr">
-        <svg viewBox="0 0 260 260" aria-hidden="true">
-          <circle cx="130" cy="130" r="121" />
-          <circle id="progress" cx="130" cy="130" r="121" pathLength="100" />
-        </svg>
-        <span id="count"></span><span id="ratio"></span>
-      </button>
-      <button id="goal"></button>
+      <div class="invocation">
+        <button id="today"></button>
+        <div id="arabic" lang="ar" dir="rtl"></div>
+        <button id="pick"></button>
+        <div id="meaning"></div>
+        <button id="sequence" hidden></button>
+      </div>
+      <div class="counter">
+        <button id="tap" dir="ltr">
+          <span class="readout"><span id="count"></span></span>
+          <span id="ratio"></span>
+        </button>
+        <button id="beads" dir="ltr">
+          <span id="strand" aria-hidden="true"></span>
+          <span id="hint" dir="auto"></span>
+        </button>
+        <button id="goal"></button>
+      </div>
       <div id="status" role="status"></div>
-      <button id="mic" class="primary"></button>
       <div class="row" id="actions">
-        <button id="undo"></button><button id="reset"></button>
+        <button id="undo"></button>
+        <button id="mic" class="primary"></button>
+        <button id="reset"></button>
       </div>
       <div id="warning" role="alert"></div>
     </main>
-    <nav></nav>
     <dialog aria-labelledby="heading">
       <section>
         <h2 id="heading"></h2>

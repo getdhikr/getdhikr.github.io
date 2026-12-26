@@ -1,3 +1,4 @@
+import { progress, scenery, pulse } from "./strand.js";
 import { library, categories } from "./library.js";
 import { languages } from "./languages.js";
 import { words } from "./words.js";
@@ -5,7 +6,7 @@ import { load, save, initial } from "./storage.js";
 import { Listener, local, pack, install, supported } from "./speech.js";
 import { normalize } from "./recognition.ts";
 const icons = import.meta.glob(
-  "/node_modules/lucide-static/icons/{languages,maximize,minimize,x,circle-dot,library,chart-no-axes-column,settings,sun,chevron-down,target,mic,square,undo-2,rotate-ccw,star,plus,pencil,trash-2,check,arrow-up,arrow-down,list-ordered,download,shield-check}.svg",
+  "/node_modules/lucide-static/icons/{languages,maximize,minimize,x,circle-dot,library,chart-no-axes-column,settings,sun,chevron-down,target,mic,square,undo-2,rotate-ccw,star,plus,pencil,trash-2,check,arrow-up,arrow-down,list-ordered,download,shield-check,pointer,hand,globe,book-open,sunrise,sliders-horizontal}.svg",
   { query: "?raw", import: "default", eager: true },
 );
 const icon = (name) =>
@@ -143,7 +144,8 @@ function config() {
         ? "GetDhikr – Voice Activated Dhikr Counter & Digital Tasbih"
         : "GetDhikr · " + w.title;
 
-  $("language").innerHTML = icon("languages") + s.lang.toUpperCase();
+  scenery();
+  $("language").innerHTML = icon("globe") + s.lang.toUpperCase();
   $("language").setAttribute(
     "aria-label",
     w.language + " " + s.lang.toUpperCase(),
@@ -176,11 +178,16 @@ function render() {
     row = entry(i),
     today = sum(days[date()]);
   $("today").innerHTML =
-    icon("sun") +
+    icon("sunrise") +
     w.today +
-    " · " +
+    " <b>" +
     format(today) +
+    "</b>" +
     (s.dayGoal ? " / " + format(s.dayGoal) : "");
+  document.body.classList.toggle(
+    "long-text",
+    row[1].length > 38 || name(i).length > 29,
+  );
   $("pick").innerHTML = esc(name(i)) + icon("chevron-down");
   $("arabic").textContent = s.arabic ? row[1] : "";
   $("meaning").textContent = s.meaning
@@ -200,26 +207,37 @@ function render() {
     Math.min(36, 136 / format(n).length) + "cqi",
   );
   const part = g && n ? (n % g || g) / g : 0;
-  $("progress").style.strokeDasharray = 100 * part + " 100";
-  $("progress").style.opacity = part ? 1 : 0;
-  $("ratio").textContent = g
-    ? "/ " + format(g) + " · " + Math.round(part * 100) + "%"
-    : "∞";
-  $("tap").setAttribute(
-    "aria-label",
-    w.count + " " + format(n) + " " + $("ratio").textContent,
-  );
+  progress(n, g);
+  $("hint").innerHTML =
+    icon("pointer") +
+    esc(w.touch || (s.lang === "en" ? "Tap to count" : w.count));
+  $("hint").hidden = s.mode === "voice";
+  $("ratio").textContent = g ? Math.round(part * 100) + "%" : "∞";
   $("goal").innerHTML =
     icon("target") +
-    w.goal +
-    " · " +
+    esc(w.goal) +
+    " <b>" +
     (g ? format(g) : "∞") +
-    (n && g && n % g === 0 ? " ✓" : "");
+    "</b>" +
+    (part === 1 ? icon("check") : icon("chevron-down"));
+  $("tap").setAttribute(
+    "aria-label",
+    w.count +
+      " " +
+      format(n) +
+      " " +
+      $("ratio").textContent +
+      " " +
+      $("hint").textContent,
+  );
   $("undo").disabled = !undo.length && !n;
   $("reset").disabled = !n;
-  $("tap").disabled = s.mode === "voice";
+  $("beads").setAttribute("aria-label", $("hint").textContent);
+  $("tap").disabled = $("beads").disabled = s.mode === "voice";
   $("mic").hidden = s.mode === "manual";
   const active = listener.active && !testing;
+  $("mic").classList.toggle("active", active);
+  document.body.classList.toggle("listening", active);
   if ($("mic").dataset.mode !== String(active) + s.lang) {
     $("mic").dataset.mode = String(active) + s.lang;
     $("mic").innerHTML =
@@ -259,6 +277,7 @@ function count(kind) {
   d.ms += elapsed;
   x[kind]++;
   if (done) d.completed++;
+  pulse();
   if (s.run) s.run.count++;
   else s.counts[i] = n + 1;
   s.recent = [i, ...s.recent.filter((v) => v !== i)].slice(0, 12);
@@ -275,7 +294,7 @@ function count(kind) {
   render();
   return proceed;
 }
-$("tap").onclick = () => count("tap");
+$("tap").onclick = $("beads").onclick = () => count("tap");
 $("undo").onclick = () => {
   const event = undo.pop();
   if (event) {
@@ -1497,6 +1516,7 @@ if (portable)
     text.textContent = $("license").content.textContent;
     content.append(text);
   });
+$("today").onclick = () => stats();
 config();
 wake();
 if (
@@ -1506,7 +1526,7 @@ if (
 ) {
   patternIntro(false);
   if (!portable) history.replaceState(null, "", "/" + location.search);
-} else if (!s.seen) onboard();
+}
 let shownDay = date();
 setInterval(() => {
   if (date() !== shownDay) {

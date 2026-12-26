@@ -31,7 +31,6 @@ for (const portable of [false, true]) {
         await page.goto(pathToFileURL(resolve("dist/GetDhikr.html")).href);
       } else {
         await page.goto("/");
-        await page.getByText("Atla", { exact: true }).click();
         await page.click("#mic");
       }
       await expect(page.locator("#heading")).toHaveText("Sesimi öğret");
@@ -85,7 +84,6 @@ test("service failure offers local voice learning", async ({ page }) => {
     });
   });
   await page.goto("/");
-  await page.getByText("Atla", { exact: true }).click();
   await page.click("#mic");
   await page.click("dialog .primary");
   await page.locator("#status button").click();

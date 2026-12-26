@@ -1,6 +1,6 @@
 # GetDhikr
 
-Sesinizle veya halkaya dokunarak zikir sayın. Hesap gerekmez. Bu sürüm GitHub Pages kök adresi için hazırlanmış bir Vite uygulamasıdır.
+Sesinizle veya tesbihe dokunarak zikir sayın. Hesap gerekmez. Bu sürüm GitHub Pages kök adresi için hazırlanmış bir Vite uygulamasıdır.
 
 ## Çalıştırma
 
@@ -23,7 +23,7 @@ Kurulu Chromium kullanmak için `CHROME=/usr/bin/chromium npm run e2e` çalışt
 
 1. Zikir adına dokunup bir ifade veya sıralama seçin. Hedef düğmesi tekrar sayısını değiştirir. Sıralamalar kendi hedeflerini kullanır.
 2. Ayarlar altında ses tanıma dilini seçin. Türkçe ve Arapça seçeneklerini mikrofon testiyle deneyebilirsiniz. Testte üç defa Sübhanallah söyleyin. Gerçek sayaç değişmez.
-3. Sesle say düğmesiyle dinlemeyi başlatın. Tarayıcının iznini onaylayın. Karma modda halkaya dokunarak eksik tekrar ekleyebilirsiniz. Geri al son işlemi düzeltir. Sıfırla geçmişi silmez.
+3. Sesle say düğmesiyle dinlemeyi başlatın. Tarayıcının iznini onaylayın. Karma modda tesbihe dokunarak eksik tekrar ekleyebilirsiniz. Geri al son işlemi düzeltir. Sıfırla geçmişi silmez.
 4. Ekran değiştirme veya sekmeyi gizleme dinlemeyi durdurur. Odak modu için genişletme simgesini kullanın. Ekranı açık tutma cihaz iznine bağlıdır.
 5. Tarayıcı menüsünden ana ekrana ekleyebilirsiniz. İlk başarılı yüklemeden sonra manuel sayaç, ayarlar, kütüphane ve geçmiş çevrimdışı çalışır. Yeni sürüm eski sekmeler kapandıktan sonra devreye girer.
 
@@ -68,3 +68,7 @@ Windows 11 ayarlarında Gizlilik ve güvenlik → Mikrofon, Windows 10 ayarları
 Yerel dosya açıldığında güncelleme ve PWA kurulumu yapılmaz. Dosyayı taşımak, yeniden adlandırmak veya farklı tarayıcı kullanmak geçmişin görünmemesine yol açabilir. Önce JSON yedeği alın.
 
 GitHub Actions Windows koşucusunda Chrome ve Edge için ayrı testler tanımlıdır. Testler yapay ses akışı, tarayıcının sanal giriş cihazı ve izin hatalarını kapsar. Fiziksel mikrofon performansı ayrıca sınanmalıdır.
+
+## Tesbih görünümü
+
+Sayıya veya boncuklara dokunarak sayabilirsiniz. Altın boncuklar seçilen hedefteki ilerlemeyi gösterir. Varsayılan 33 hedefinde her tekrar bir boncuğu renklendirir. Farklı hedeflerde aynı dizi oransal ilerler. Dar ekranlarda tesbihin etkin boncuğu çevreleyen bölümü görünür. Odak modu manzarayı gizler. Kütüphane ve ilk kullanım rehberi menülerden açılabilir.
