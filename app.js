@@ -138,7 +138,7 @@ function config() {
       : s.lang === "en"
         ? "GetDhikr – Voice Activated Dhikr Counter & Digital Tasbih"
         : "GetDhikr · " + w.title;
-  if (!local && s.local) $("warning").textContent = w.unsupported;
+
   $("language").innerHTML = icon("languages") + s.lang.toUpperCase();
   $("language").setAttribute(
     "aria-label",
@@ -296,45 +296,101 @@ $("reset").onclick = () => {
     render();
   }
 };
+function offerPattern(status, test) {
+  status.append(
+    document.createElement("br"),
+    btn(w.pattern, () => patternIntro(test), "mic", "primary"),
+  );
+}
+function patternIntro(test) {
+  const i = test ? 0 : id();
+  show(w.pattern, "<h3>" + esc(name(i)) + "</h3><p>" + w.patternIntro + "</p>");
+  content.append(
+    btn(
+      w.start,
+      () => {
+        s.pattern = true;
+        s.seen = true;
+        if (!test && s.mode === "manual") s.mode = "both";
+        persist();
+        if (test) calibrate();
+        else close();
+        listen(test);
+      },
+      "mic",
+      "primary",
+    ),
+  );
+}
 function listen(test = false) {
   testing = test;
   tested = 0;
   const status = test ? $("testResult") : $("status");
-  listener.start(
-    s,
-    () => phrases(test ? 0 : id()),
-    () => {
-      if (!test) return count("mic");
-      tested++;
-      if (tested === 3) {
-        stop();
-        status.textContent = "✓ 3 / 3";
-        return false;
-      }
-      return true;
-    },
-    (key, text = "") => {
-      status.textContent =
-        (test ? tested + " / 3 · " : "") + w[key] + (text ? " · " + text : "");
-      render();
-    },
-    (v) => {
-      if (!s.reduce)
-        document
-          .querySelectorAll(".wave i")
-          .forEach(
-            (b, j) =>
-              (b.style.height = 4 + v * (22 - 4 * Math.abs(4 - j)) + "px"),
+  const meter = test ? $("level") : null;
+  listener
+    .start(
+      s,
+      () => phrases(test ? 0 : id()),
+      () => {
+        if (!test) return count("mic");
+        tested++;
+        if (tested === 3) {
+          stop();
+          if (meter) meter.hidden = true;
+          status.textContent = "✓ 3 / 3";
+          return false;
+        }
+        return true;
+      },
+      (key, text = "") => {
+        const progress =
+          test && (!s.pattern || listener.templates.get(0)?.ready)
+            ? tested + " / 3 · "
+            : "";
+        status.textContent = progress + w[key] + (text ? " · " + text : "");
+        if (
+          !s.pattern &&
+          [
+            "unavailable",
+            "unsupported",
+            "noPack",
+            "blocked",
+            "network",
+            "paused",
+          ].includes(key)
+        )
+          offerPattern(status, test);
+        if (
+          s.pattern &&
+          listener.active &&
+          ["learn", "hit", "trained"].includes(key)
+        )
+          status.append(
+            document.createElement("br"),
+            el("small", "", w.patternHint),
           );
-    },
-  );
+        if (meter) meter.hidden = !listener.active;
+
+        render();
+      },
+      (v) => {
+        if (meter) meter.value = v;
+        if (!s.reduce)
+          document
+            .querySelectorAll(".wave i")
+            .forEach(
+              (b, j) =>
+                (b.style.height = 4 + v * (22 - 4 * Math.abs(4 - j)) + "px"),
+            );
+      },
+      () => (test ? 0 : id()),
+    )
+    .catch(() => stop(w.audioFail));
 }
 function microphone(test = false) {
   if (listener.active) return stop(w.paused);
-  if (!supported) {
-    $(test ? "testResult" : "status").textContent = w.unsupported;
-    return;
-  }
+  if (s.pattern) return listen(test);
+  if (!supported) return patternIntro(test);
   if (!s.local && !s.consent) {
     show(w.privacy, "<p>" + w.warn + "</p>");
     content.append(
@@ -359,12 +415,27 @@ function calibrate() {
     w.test,
     "<p>" + w.say + '</p><h2 id="testResult" role="status">0 / 3</h2>',
   );
+  const meter = el("meter");
+  meter.id = "level";
+  meter.hidden = true;
+  meter.setAttribute("aria-label", w.micLevel);
+  if (s.pattern)
+    content.append(
+      el(
+        "p",
+        "",
+        listener.templates.get(0)?.ready ? w.patternHint : w.teachTest,
+      ),
+    );
   content.append(
+    meter,
+    document.createElement("br"),
     btn(w.start, () => microphone(true), "mic", "primary"),
     btn(
       w.stop,
       () => {
         stop();
+        meter.hidden = true;
         $("testResult").textContent = tested + " / 3 · " + w.paused;
       },
       "square",
@@ -1011,7 +1082,9 @@ async function restore(file) {
     const b = JSON.parse(await file.text());
     if (!valid(b)) return alert(w.invalid);
     if (confirm(w.replace)) {
+      listener.templates.clear();
       s = b.s;
+      s.pattern = false;
       s.consent = false;
       days = b.days;
       undo = [];
@@ -1152,7 +1225,7 @@ function settings() {
       new Intl.DisplayNames([s.lang], { type: "language" }).of(x),
     ),
   );
-  if (local || s.local) {
+  if (!s.pattern && (local || s.local)) {
     toggle("local");
     const b = btn(
       w.pack,
@@ -1180,7 +1253,32 @@ function settings() {
       "download",
     );
     content.append(b);
-  } else content.append(el("small", "", w.local + " · —"));
+  } else if (!s.pattern) content.append(el("small", "", w.local + " · —"));
+  const choice = btn(
+    s.pattern ? w.native : w.pattern,
+    () => {
+      if (s.pattern) {
+        s.pattern = false;
+        persist();
+        settings();
+      } else patternIntro(false);
+    },
+    "mic",
+  );
+  content.append(choice);
+  if (s.pattern)
+    content.append(el("p", "", w.privateMode + " " + w.patternHint));
+  if (listener.templates.size)
+    content.append(
+      btn(
+        w.forget,
+        () => {
+          listener.templates.clear();
+          settings();
+        },
+        "trash-2",
+      ),
+    );
   content.append(btn(w.test, calibrate, "mic"));
   switches.forEach(toggle);
   content.append(
@@ -1200,6 +1298,7 @@ function settings() {
       w.erase,
       () => {
         if (confirm(w.erase + "?")) {
+          listener.templates.clear();
           s = initial();
           days = {};
           undo = [];
@@ -1280,7 +1379,10 @@ window.onkeydown = (e) => {
 };
 config();
 wake();
-if (!s.seen) onboard();
+if (location.hash === "#voice") {
+  patternIntro(false);
+  history.replaceState(null, "", location.pathname + location.search);
+} else if (!s.seen) onboard();
 let shownDay = date();
 setInterval(() => {
   if (date() !== shownDay) {

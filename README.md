@@ -48,3 +48,13 @@ Tercihler ve mevcut sayaçlar localStorage içinde getdhikr-v2 anahtarıyla tutu
 ## Yayın
 
 GitHub depo ayarlarında Pages kaynağı olarak GitHub Actions seçilmelidir. main dalına gönderim veya manuel workflow çalıştırması testlerden sonra dist içeriğini yayımlar. Kök dizinden doğrudan dal yayını kaynak uygulamayı derlemez. Statik bir sunucuya elle kurarken dist içeriğini kök dizine koyun. Anahtar veya kişisel erişim belirteci koda eklenmemelidir.
+
+## Tarayıcı konuşma tanımadığında
+
+Ana sayfaya `/#voice` ile girin veya Ayarlar menüsünden **Sesimi öğret** seçeneğini açın. Sayıma başlamak için düğmeye dokunun. Bu mod mikrofon izni ve AudioWorklet destekli güvenli bir adres gerektirir. Web Speech API, dil paketi veya çevrimiçi bir tanıma hizmeti gerekmez.
+
+Her zikir için ilk üç söyleyiş örnektir. Her söyleyişten sonra bir saniye bekleyin. Hazır mesajından sonra tekrarlar sayılır. Mikrofon testi ekranında örneklerden sonra üç tekrar daha yapın. Test gerçek sayacı değiştirmez. Yeni bir zikre geçerseniz o zikri de öğretin.
+
+Deneysel eşleştirme, 20 ms ses karelerinin frekans dağılımlarını dinamik zaman bükme yöntemiyle karşılaştırır. Sözcükleri veya konuşmacının kimliğini doğrulamaz. Birbirine benzer sesler, arka plan gürültüsü, uzun ifadeler ve duraksamadan yapılan tekrarlar hataya neden olabilir. Yaklaşık 10 saniyeden uzun bir söyleyiş desteklenmez. Ham ses diske yazılmaz. Öğrenilen örneklerin sayısal özellikleri sadece sekme belleğinde kalır. Ayarlardan temizleyin veya sayfayı yenileyin. Tarayıcı tanımasına geri dönmek için Ayarlar menüsünü kullanın.
+
+Ses akışı testi için eSpeak kurulu olmalıdır. Playwright farklı hızlarda yapay Türkçe konuşmayı Web Audio akışına gönderir. Fiziksel mikrofon gerekmez.

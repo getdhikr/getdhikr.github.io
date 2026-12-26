@@ -279,3 +279,73 @@ Object.assign(words.ar, {
   guideText:
     "اختر الذكر والهدف وابدأ تشغيل الميكروفون مرة واحدة. تُحسب العبارات الكاملة. يمكنك تصحيح العدد يدوياً. يتوقف الاستماع عند تغيير الشاشة.",
 });
+Object.assign(words.en, {
+  pattern: "Learn my voice",
+  patternIntro:
+    "This experimental mode compares the sound of your repetitions on this device. It does not verify the words. Say the same phrase three times, pausing for one second between repetitions. These examples do not count. Voice patterns stay in this tab until you clear them or reload.",
+  learn: "Teach the phrase",
+  trained: "Ready. Say it again to count.",
+  miss: "No match. Pause for a second and repeat.",
+  again: "Try again at a steady pace.",
+  hit: "Matched",
+  forget: "Clear voice patterns",
+  noPack: "The browser has no offline pack for this language.",
+  unavailable: "This browser has no speech recognition service.",
+  blocked: "Browser recognition could not start.",
+  secure: "Use HTTPS or localhost to access the microphone.",
+  audioFail:
+    "Microphone processing could not start. Check your browser and microphone settings.",
+  usePattern: "Match my pronunciation",
+  native: "Browser speech recognition",
+  teachTest:
+    "First teach the phrase with three examples. Then repeat it three times to test. Pause one second between repetitions.",
+  patternHint: "Pause one second between repetitions.",
+  micLevel: "Microphone level",
+  privateMode: "Your voice stays in this tab.",
+});
+Object.assign(words.tr, {
+  pattern: "Sesimi öğret",
+  patternIntro:
+    "Bu deneysel mod, tekrarlarınızın sesini cihazda karşılaştırır. Sözcükleri doğrulamaz. Aynı zikri üç kez söyleyin. Her tekrardan sonra bir saniye bekleyin. İlk üç örnek sayılmaz. Ses kalıpları siz temizleyene veya sayfayı yenileyene kadar bu sekmede kalır.",
+  learn: "Zikri üç kez söyleyin",
+  trained: "Hazır. Saymak için tekrar söyleyin.",
+  miss: "Eşleşmedi. Bir saniye bekleyip tekrar söyleyin.",
+  again: "Aynı tempoda tekrar deneyin.",
+  hit: "Eşleşti",
+  forget: "Ses kalıplarını temizle",
+  noPack: "Bu dilin çevrimdışı paketi tarayıcıda yüklü değil.",
+  unavailable: "Tarayıcınızda konuşma tanıma hizmeti yok.",
+  blocked: "Tarayıcının konuşma tanıma hizmeti başlatılamadı.",
+  secure: "Mikrofon için HTTPS veya localhost kullanın.",
+  audioFail: "Ses işlenemedi. Tarayıcı ve mikrofon ayarlarını kontrol edin.",
+  usePattern: "Telaffuzumla eşleştir",
+  native: "Tarayıcının ses tanıması",
+  teachTest:
+    "Önce üç örnekle zikri öğretin. Ardından test için üç kez daha söyleyin. Her tekrardan sonra bir saniye bekleyin.",
+  patternHint: "Tekrarlar arasında bir saniye bekleyin.",
+  micLevel: "Mikrofon seviyesi",
+  privateMode: "Sesiniz bu sekmede kalır.",
+});
+Object.assign(words.ar, {
+  pattern: "تعلّم صوتي",
+  patternIntro:
+    "يقارن هذا الوضع التجريبي الصوت على جهازك ولا يتحقق من الكلمات. كرر الذكر ثلاث مرات مع التوقف ثانية بين التكرارات. لا تُحسب الأمثلة الثلاثة. تبقى الأنماط في هذه الصفحة حتى مسحها أو إعادة التحميل.",
+  learn: "كرر الذكر ثلاث مرات",
+  trained: "جاهز. كرر للعد.",
+  miss: "لا تطابق. انتظر ثانية وكرر.",
+  again: "كرر بنفس السرعة.",
+  hit: "تطابق",
+  forget: "مسح الأنماط",
+  noPack: "حزمة اللغة غير مثبتة.",
+  unavailable: "التعرف غير متاح في المتصفح.",
+  blocked: "تعذر بدء التعرف.",
+  secure: "استخدم HTTPS أو localhost.",
+  audioFail: "تحقق من إعدادات الميكروفون.",
+  usePattern: "مطابقة نطقي",
+  native: "التعرف عبر المتصفح",
+  teachTest:
+    "كرر ثلاث مرات للتعليم ثم ثلاث مرات للاختبار. انتظر ثانية بين التكرارات.",
+  patternHint: "توقف ثانية بين التكرارات.",
+  micLevel: "مستوى الميكروفون",
+  privateMode: "يبقى الصوت في هذه الصفحة.",
+});

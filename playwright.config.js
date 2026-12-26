@@ -4,13 +4,13 @@ export default defineConfig({
   workers: 1,
   timeout: 16000,
   use: {
-    baseURL: "http://127.0.0.1:4173",
+    baseURL: "http://127.0.0.1:4187",
     locale: "tr-TR",
     viewport: { width: 390, height: 844 },
     launchOptions: { executablePath: process.env.CHROME || undefined },
   },
   webServer: {
-    command: "npm run preview -- --host 127.0.0.1",
-    url: "http://127.0.0.1:4173",
+    command: "npm run preview -- --bypass-lock --strictPort --port 4187 --host 127.0.0.1",
+    url: "http://127.0.0.1:4187",
   },
 });
