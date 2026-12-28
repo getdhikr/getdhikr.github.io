@@ -51,13 +51,12 @@ test("layout, language and accessibility", async ({ page }) => {
 });
 test("mock mic, automatic sequence boundaries, abort", async ({ page }) => {
   await page.addInitScript(() => {
-    window.SpeechRecognition = class {
-      start() {
+    window.Worker = class {
+      constructor() {
         window.rec = this;
-        this.onstart();
       }
-      abort() {
-        this.onend();
+      terminate() {
+        window.aborted = true;
       }
     };
     navigator.mediaDevices.getUserMedia = async () => ({
@@ -69,10 +68,7 @@ test("mock mic, automatic sequence boundaries, abort", async ({ page }) => {
         },
       ],
     });
-    window.say = (t) =>
-      window.rec.onresult({
-        results: [{ isFinal: true, 0: { transcript: t } }],
-      });
+    window.say = (text) => window.rec.onmessage({ data: { text } });
   });
   await page.reload();
   await page.click("#pick");
@@ -82,11 +78,11 @@ test("mock mic, automatic sequence boundaries, abort", async ({ page }) => {
   await page.click("dialog .primary");
   await page.waitForFunction(() => window.rec);
   await page.evaluate(() =>
-    window.say("Sübhanallah ".repeat(33) + "Elhamdülillah Elhamdülillah"),
+    window.say("سبحان الله ".repeat(33) + "الحمد لله الحمد لله"),
   );
   await expect(page.locator("#count")).toHaveText("2");
   await page.click("#mic");
-  await page.evaluate(() => window.say("Elhamdülillah"));
+  await page.evaluate(() => window.say("الحمد لله"));
   await expect(page.locator("#count")).toHaveText("2");
   expect(await page.evaluate(() => window.released)).toBe(true);
 });
@@ -105,7 +101,6 @@ test("create, favorite, select, goal and history", async ({ page }) => {
 });
 test("permission denied leaves the counter functional", async ({ page }) => {
   await page.addInitScript(() => {
-    window.SpeechRecognition = class {};
     navigator.mediaDevices.getUserMedia = () =>
       Promise.reject(new DOMException("blocked", "NotAllowedError"));
   });
@@ -120,19 +115,24 @@ test("test mode does not change totals, no microphone restart after stop", async
   page,
 }) => {
   await page.addInitScript(() => {
-    window.SpeechRecognition = class {
-      start() {
+    window.Worker = class {
+      constructor() {
         window.rec = this;
-        this.onstart();
       }
-      abort() {
+      terminate() {
         window.aborted = true;
-        this.onend();
       }
     };
     navigator.mediaDevices.getUserMedia = async () => ({
-      getTracks: () => [{ stop() {} }],
+      getTracks: () => [
+        {
+          stop() {
+            window.released = true;
+          },
+        },
+      ],
     });
+    window.say = (text) => window.rec.onmessage({ data: { text } });
   });
   await page.reload();
   await page.locator("nav button").last().click();
@@ -140,11 +140,7 @@ test("test mode does not change totals, no microphone restart after stop", async
   await page.click("dialog .primary");
   await page.click("dialog .primary");
   await page.waitForFunction(() => window.rec);
-  await page.evaluate(() =>
-    window.rec.onresult({
-      results: [{ isFinal: true, 0: { transcript: "Sübhanallah ".repeat(3) } }],
-    }),
-  );
+  await page.evaluate(() => window.say("سبحان الله ".repeat(3)));
   await expect(page.locator("#testResult")).toContainText("3 / 3");
   expect(await page.evaluate(() => window.aborted)).toBe(true);
   await page.click("#close");

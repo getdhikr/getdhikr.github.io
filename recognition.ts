@@ -42,37 +42,3 @@ export function match(
   }
   return tokens.slice(consumed);
 }
-
-type Results = ArrayLike<{ isFinal: boolean; 0: { transcript: string } }>;
-export class Session {
-  next = 0;
-  pending = "";
-  consume(results: Results, phrases: () => string[], accept: () => boolean) {
-    // Only commit immutable results. Retain partial phrases across finals.
-    while (this.next < results.length && results[this.next].isFinal) {
-      const line = this.pending + " " + results[this.next++][0].transcript;
-      this.pending = "";
-      let stopped = false;
-      const remaining = match(line, phrases, () => {
-        if (!accept()) {
-          stopped = true;
-          return false;
-        }
-        return true;
-      });
-      if (stopped) return;
-      const forms = phrases().map((x) => normalize(x).replaceAll(" ", ""));
-      for (
-        let i = Math.max(0, remaining.length - 32);
-        i < remaining.length;
-        i++
-      ) {
-        const part = remaining.slice(i).join("");
-        if (forms.some((v) => v.length > part.length && v.startsWith(part))) {
-          this.pending = remaining.slice(i).join(" ");
-          break;
-        }
-      }
-    }
-  }
-}

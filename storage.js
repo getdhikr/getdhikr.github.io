@@ -13,7 +13,6 @@ export function initial(legacy = {}) {
   return {
     lang,
     seen: !!legacy?.counts,
-    voice: lang === "tr" ? "tr-TR" : "ar-SA",
     i:
       Number.isInteger(legacy?.i) && legacy.i >= 0 && legacy.i < 6
         ? legacy.i

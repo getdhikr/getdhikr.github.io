@@ -23,21 +23,13 @@ const en = {
   theme: "Theme",
   system: "System",
   size: "Text size",
-  voice: "Recognition language",
-  local: "On-device only",
-  pack: "Browser language pack",
-  install: "Install",
   test: "Microphone test",
   say: "Say Subhanallah three times. This will not change your count.",
   wait: "Preparing…",
-  retry: "Reconnecting…",
   paused: "Paused",
-  unsupported:
-    "Recognition unavailable for this language or device. Tap the counter to continue.",
   denied: "Allow microphone access in browser settings or tap to count.",
   device: "Microphone unavailable. You can still tap to count.",
-  network: "Speech service unavailable. Check your connection or tap to count.",
-  warn: "GetDhikr does not save audio. Your browser may send speech to its recognition service. Other voices can also be counted. Stop before leaving this screen.",
+  warn: "Audio stays on this device. Neither audio nor transcripts are saved or sent to a server.",
   privacy: "Privacy",
   noise: "Request noise suppression",
   transcript: "Show detected text",
@@ -102,22 +94,13 @@ const tr = {
   theme: "Tema",
   system: "Sistem",
   size: "Yazı boyutu",
-  voice: "Ses tanıma dili",
-  local: "Yalnızca cihazda",
-  pack: "Tarayıcı dil paketi",
-  install: "Yükle",
   test: "Mikrofon testi",
   say: "Üç kez Sübhanallah söyleyin. Test sayacınızı değiştirmez.",
   wait: "Hazırlanıyor…",
-  retry: "Yeniden bağlanılıyor…",
   paused: "Duraklatıldı",
-  unsupported:
-    "Cihaz veya dil desteklenmiyor. Sayaca dokunarak devam edebilirsiniz.",
   denied: "Tarayıcı ayarlarından mikrofon izni verin veya dokunarak sayın.",
   device: "Mikrofon kullanılamıyor. Dokunarak sayabilirsiniz.",
-  network:
-    "Ses hizmetine ulaşılamadı. Bağlantınızı kontrol edin veya dokunarak sayın.",
-  warn: "GetDhikr ses kaydetmez. Tarayıcı sesinizi tanıma hizmetine gönderebilir. Çevredeki sesler de sayılabilir. Ekrandan ayrılmadan önce dinlemeyi durdurun.",
+  warn: "Ses yalnızca cihazınızda işlenir. Ses ve konuşma metni kaydedilmez veya sunucuya gönderilmez.",
   privacy: "Gizlilik",
   noise: "Gürültü azaltma iste",
   transcript: "Algılanan metni göster",
@@ -182,20 +165,13 @@ const ar = {
   theme: "المظهر",
   system: "النظام",
   size: "حجم النص",
-  voice: "لغة التعرف على الكلام",
-  local: "على الجهاز فقط",
-  pack: "حزمة اللغة",
-  install: "تثبيت",
   test: "اختبار الميكروفون",
   say: "قل سبحان الله ثلاث مرات. لن يتغير العداد.",
   wait: "جارٍ التحضير",
-  retry: "إعادة الاتصال",
   paused: "متوقف",
-  unsupported: "التعرف غير متاح. اضغط للعد.",
   denied: "اسمح باستخدام الميكروفون أو اضغط للعد.",
   device: "الميكروفون غير متاح",
-  network: "تحقق من الاتصال",
-  warn: "لا يحفظ التطبيق الصوت. قد يرسل المتصفح صوتك إلى خدمة التعرف على الكلام. قد تُحسب أصوات الآخرين.",
+  warn: "يُعالَج الصوت على جهازك فقط. لا يُحفظ الصوت أو النص ولا يُرسل أي منهما إلى خادم.",
   privacy: "الخصوصية",
   noise: "تقليل الضوضاء",
   transcript: "إظهار النص",
@@ -280,109 +256,49 @@ Object.assign(words.ar, {
     "اختر الذكر والهدف وابدأ تشغيل الميكروفون مرة واحدة. تُحسب العبارات الكاملة. يمكنك تصحيح العدد يدوياً. يتوقف الاستماع عند تغيير الشاشة.",
 });
 Object.assign(words.en, {
-  pattern: "Learn my voice",
-  patternIntro:
-    "This experimental mode compares the sound of your repetitions on this device. It does not verify the words. Say the same phrase three times, pausing for one second between repetitions. These examples do not count. Voice patterns stay in this tab until you clear them or reload.",
-  learn: "Teach the phrase",
-  trained: "Ready. Say it again to count.",
-  miss: "No match. Pause for a second and repeat.",
-  again: "Try again at a steady pace.",
-  hit: "Matched",
-  forget: "Clear voice patterns",
-  noPack: "The browser has no offline pack for this language.",
-  unavailable: "This browser has no speech recognition service.",
-  blocked: "Browser recognition could not start.",
   secure: "Use HTTPS or localhost to access the microphone.",
   audioFail:
     "Microphone processing could not start. Check your browser and microphone settings.",
-  usePattern: "Match my pronunciation",
-  native: "Browser speech recognition",
-  teachTest:
-    "First teach the phrase with three examples. Then repeat it three times to test. Pause one second between repetitions.",
-  patternHint: "Pause one second between repetitions.",
   micLevel: "Microphone level",
-  privateMode: "Your voice stays in this tab.",
 });
 Object.assign(words.tr, {
-  pattern: "Sesimi öğret",
-  patternIntro:
-    "Bu deneysel mod, tekrarlarınızın sesini cihazda karşılaştırır. Sözcükleri doğrulamaz. Aynı zikri üç kez söyleyin. Her tekrardan sonra bir saniye bekleyin. İlk üç örnek sayılmaz. Ses kalıpları siz temizleyene veya sayfayı yenileyene kadar bu sekmede kalır.",
-  learn: "Zikri üç kez söyleyin",
-  trained: "Hazır. Saymak için tekrar söyleyin.",
-  miss: "Eşleşmedi. Bir saniye bekleyip tekrar söyleyin.",
-  again: "Aynı tempoda tekrar deneyin.",
-  hit: "Eşleşti",
-  forget: "Ses kalıplarını temizle",
-  noPack: "Bu dilin çevrimdışı paketi tarayıcıda yüklü değil.",
-  unavailable: "Tarayıcınızda konuşma tanıma hizmeti yok.",
-  blocked: "Tarayıcının konuşma tanıma hizmeti başlatılamadı.",
   secure: "Mikrofon için HTTPS veya localhost kullanın.",
   audioFail: "Ses işlenemedi. Tarayıcı ve mikrofon ayarlarını kontrol edin.",
-  usePattern: "Telaffuzumla eşleştir",
-  native: "Tarayıcının ses tanıması",
-  teachTest:
-    "Önce üç örnekle zikri öğretin. Ardından test için üç kez daha söyleyin. Her tekrardan sonra bir saniye bekleyin.",
-  patternHint: "Tekrarlar arasında bir saniye bekleyin.",
   micLevel: "Mikrofon seviyesi",
-  privateMode: "Sesiniz bu sekmede kalır.",
 });
 Object.assign(words.ar, {
-  pattern: "تعلّم صوتي",
-  patternIntro:
-    "يقارن هذا الوضع التجريبي الصوت على جهازك ولا يتحقق من الكلمات. كرر الذكر ثلاث مرات مع التوقف ثانية بين التكرارات. لا تُحسب الأمثلة الثلاثة. تبقى الأنماط في هذه الصفحة حتى مسحها أو إعادة التحميل.",
-  learn: "كرر الذكر ثلاث مرات",
-  trained: "جاهز. كرر للعد.",
-  miss: "لا تطابق. انتظر ثانية وكرر.",
-  again: "كرر بنفس السرعة.",
-  hit: "تطابق",
-  forget: "مسح الأنماط",
-  noPack: "حزمة اللغة غير مثبتة.",
-  unavailable: "التعرف غير متاح في المتصفح.",
-  blocked: "تعذر بدء التعرف.",
   secure: "استخدم HTTPS أو localhost.",
   audioFail: "تحقق من إعدادات الميكروفون.",
-  usePattern: "مطابقة نطقي",
-  native: "التعرف عبر المتصفح",
-  teachTest:
-    "كرر ثلاث مرات للتعليم ثم ثلاث مرات للاختبار. انتظر ثانية بين التكرارات.",
-  patternHint: "توقف ثانية بين التكرارات.",
   micLevel: "مستوى الميكروفون",
-  privateMode: "يبقى الصوت في هذه الصفحة.",
 });
 Object.assign(words.tr, {
   inputName: "Mikrofon",
   silent:
     "Ses algılanmıyor. Mikrofonun sessizde olmadığını ve doğru girişin seçildiğini kontrol edin.",
   monitor: "Bu giriş bilgisayarın çıkış sesini dinliyor. Mikrofon seçin.",
-  chooseMic: "Farklı bir giriş seçmek için Sesimi öğret modunu kullanın.",
 });
 Object.assign(words.en, {
   inputName: "Microphone",
   silent:
     "No sound detected. Check the selected input and microphone mute switch.",
   monitor: "This input monitors system audio. Choose a microphone.",
-  chooseMic: "Use Learn my voice to select a different input.",
 });
 Object.assign(words.ar, {
   inputName: "الميكروفون",
   silent: "لا يوجد صوت. تحقق من الميكروفون وإعدادات الكتم.",
   monitor: "هذا المدخل لصوت النظام. اختر ميكروفونًا.",
-  chooseMic: "استخدم تعلّم صوتي لاختيار مدخل آخر.",
 });
 Object.assign(words.tr, {
   winMic:
     "Windows’ta Ayarlar → Gizlilik ve güvenlik → Mikrofon bölümünde mikrofon erişimini ve masaüstü uygulamalarının erişimini açın. Tarayıcıda bu sayfa için mikrofona izin verin.",
   busy: "Mikrofon başlatılamadı. Mikrofonu kullanan diğer uygulamaları kapatıp yeniden deneyin.",
   changed: "Seçilen mikrofon bağlı değil. Varsayılan girişle tekrar deneyin.",
-  waitingSpeech:
-    "Tarayıcıdan tanıma sonucu gelmedi. Cihazda eşleştirmeyi deneyebilirsiniz.",
 });
 Object.assign(words.en, {
   winMic:
     "In Windows Settings → Privacy & security → Microphone, allow microphone access and access for desktop apps. Allow microphone use on this page in your browser.",
   busy: "Cannot start microphone. Close other apps using it, then try again.",
   changed: "Selected microphone disconnected. Retry with the default input.",
-  waitingSpeech: "No recognition result yet. Try matching on this device.",
 });
 Object.assign(words.ar, {
   winMic:
@@ -390,35 +306,37 @@ Object.assign(words.ar, {
   busy: "تعذر تشغيل الميكروفون. أغلق التطبيقات الأخرى وحاول مجدداً.",
   changed:
     "الميكروفون المحدد غير متصل. أعد المحاولة باستخدام الإدخال الافتراضي.",
-  waitingSpeech: "لم تصل نتيجة بعد. جرّب المطابقة على الجهاز.",
 });
 
 words.tr.touch = "Saymak için dokun";
 words.ar.touch = "اضغط للعد";
 Object.assign(words.tr, {
-  ai: "Yerel yapay zekâ ile say",
+  ai: "Arapça sesli sayım",
   aiIntro:
-    "İlk kullanımda Silero modeli ve çalıştırma dosyaları indirilir (yaklaşık 13 MB). Sesiniz cihazda kalır. Örnek öğretmeniz gerekmez. Her tekrardan sonra bir saniye bekleyin. Model her konuşmayı bir tekrar sayar. Sözcükleri doğrulamadığı için çevredeki konuşmaları da sayabilir.",
-  aiLoading: "Yapay zekâ hazırlanıyor. İlk indirme biraz sürebilir.",
-  aiReady: "Yapay zekâ dinliyor. Tekrarlar arasında bir saniye bekleyin.",
+    "NVIDIA modeli ve çalıştırma dosyaları ilk kullanımda indirilir (yaklaşık 143 MB). Sesiniz cihazda kalır. Hazır olduğunda seçili zikri Arapça söyleyin. Tekrarlar arasında bir saniye bekleyin.",
+  aiLoading: "NVIDIA modeli yükleniyor",
+  aiReady: "Dinleniyor · Zikri Arapça söyleyin",
   aiFailed:
-    "Model çalıştırılamadı. Bağlantınızı kontrol edip tekrar deneyin veya Sesimi öğret’i seçin.",
+    "Model açılamadı. Bağlantıyı ve boş alanı kontrol edip tekrar deneyin.",
+  webOnly: "Sesli sayım için web sürümünü açın.",
 });
 Object.assign(words.en, {
-  ai: "Count with local AI",
+  ai: "Arabic voice counting",
   aiIntro:
-    "The first use downloads Silero and its runtime (about 13 MB). Audio stays on your device. No training needed. Pause one second between repetitions. Each burst of speech counts once, including background voices. Words are not verified.",
-  aiLoading: "Preparing AI. The first download may take a moment.",
-  aiReady: "AI listening. Pause one second between repetitions.",
+    "The first use downloads the NVIDIA model and runtime (about 143 MB). Audio stays on your device. When ready, say the selected dhikr in Arabic and pause one second between repetitions.",
+  aiLoading: "Loading NVIDIA model",
+  aiReady: "Listening · Say the dhikr in Arabic",
   aiFailed:
-    "Could not run the model. Check your connection and retry or choose Learn my voice.",
+    "Model unavailable. Check your connection and free storage, then retry.",
+  webOnly: "Open the web version to use voice counting.",
 });
 Object.assign(words.ar, {
-  ai: "العد بالذكاء الاصطناعي المحلي",
+  ai: "العد الصوتي بالعربية",
   aiIntro:
-    "يتم تنزيل نموذج Silero وملفات التشغيل عند أول استخدام (حوالي 13 ميغابايت). يبقى الصوت على جهازك ولا حاجة للتدريب. توقف ثانية بين التكرارات. يُحسب كل مقطع كلام مرة واحدة بما في ذلك كلام الآخرين، دون التحقق من الكلمات.",
-  aiLoading: "جارٍ تجهيز النموذج. قد يستغرق التنزيل الأول بعض الوقت.",
-  aiReady: "النموذج يستمع. توقف ثانية بين التكرارات.",
+    "يتم تنزيل نموذج NVIDIA وملفات التشغيل عند أول استخدام (حوالي 143 ميغابايت). يبقى الصوت على جهازك. عند الاستعداد قل الذكر المختار بالعربية وتوقف ثانية بين التكرارات.",
+  aiLoading: "جارٍ تحميل نموذج NVIDIA",
+  aiReady: "جارٍ الاستماع · قل الذكر بالعربية",
   aiFailed:
-    "تعذر تشغيل النموذج. تحقق من الاتصال وحاول مجددًا أو اختر تعلّم صوتي.",
+    "تعذر تشغيل النموذج. تحقق من الاتصال والمساحة المتاحة ثم أعد المحاولة.",
+  webOnly: "افتح نسخة الويب للعد الصوتي.",
 });

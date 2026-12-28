@@ -1,20 +1,6 @@
-import { Session } from "./recognition.ts";
-import { Detector, Template } from "./acoustic.js";
-export const appleMobile =
-  /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-const Engine = window.SpeechRecognition || window.webkitSpeechRecognition;
-export const local = !!(
-  Engine?.available &&
-  Engine.install &&
-  "processLocally" in Engine.prototype
-);
-export const supported = !!Engine;
-export const options = (lang) => ({ langs: [lang], processLocally: true });
-export const pack = (lang) => Engine.available(options(lang));
-export const install = (lang) => Engine.install(options(lang));
+import { match } from "./recognition.ts";
+
 export class Listener {
-  templates = new Map();
   inputId = "";
   token = 0;
   active = false;
@@ -24,7 +10,6 @@ export class Listener {
     clearTimeout(this.timer);
     this.worker?.terminate();
     this.worker = null;
-    cancelAnimationFrame(this.frame);
     if (this.node) {
       if (this.node.port) {
         this.node.port.onmessage = null;
@@ -36,12 +21,8 @@ export class Listener {
     this.stream?.getTracks().forEach((t) => t.stop());
     this.ctx?.close().catch(() => {});
     this.stream = this.ctx = null;
-    try {
-      this.engine?.abort();
-    } catch {}
-    this.engine = null;
   }
-  async start(settings, phrases, accept, status, level, target) {
+  async start(settings, phrases, accept, status, level) {
     this.stop();
     const id = this.token;
     const current = () => id === this.token;
@@ -51,89 +32,18 @@ export class Listener {
         status(key);
       }
     };
-    const pattern = settings.pattern === true;
     if (!window.isSecureContext) return fail("secure");
-    if ((pattern || !appleMobile) && !navigator.mediaDevices?.getUserMedia)
-      return fail("device");
-    if (!pattern && !Engine) return fail("unavailable");
-    const audio = pattern ? new AudioContext() : null;
-    if (audio) {
-      this.ctx = audio;
-      audio.resume().catch(() => fail("audioFail"));
-    }
+    if (!navigator.mediaDevices?.getUserMedia) return fail("device");
     this.active = true;
     status("wait");
-    let retries = 0;
-    const begin = () => {
-      if (!current()) return;
-      try {
-        const r = (this.engine = new Engine()),
-          session = new Session();
-        const valid = () => current() && this.engine === r;
-        r.lang = settings.voice;
-        if (settings.local) r.processLocally = true;
-        r.continuous = true;
-        r.interimResults = true;
-        r.onstart = () => {
-          if (valid()) status("listening");
-        };
-        r.onresult = (e) => {
-          if (!valid()) return;
-          retries = 0;
-          session.consume(
-            e.results,
-            phrases,
-            () => valid() && accept() && valid(),
-          );
-          if (valid())
-            status(
-              "listening",
-              settings.transcript
-                ? e.results[e.results.length - 1][0].transcript
-                : "",
-            );
-        };
-        r.onerror = (e) => {
-          if (!valid() || e.error === "no-speech") return;
-          fail(
-            {
-              "not-allowed": "denied",
-              "service-not-allowed": "blocked",
-              "language-not-supported": "unsupported",
-              "audio-capture": "device",
-              network: "network",
-            }[e.error] || "blocked",
-          );
-        };
-        r.onend = () => {
-          if (!valid()) return;
-          this.engine = null;
-          if (++retries > 4) return fail("paused");
-          status("retry");
-          this.timer = setTimeout(begin, 300 * retries);
-        };
-        r.start();
-      } catch {
-        fail("blocked");
-      }
-    };
     try {
-      if (
-        !pattern &&
-        settings.local &&
-        (!local ||
-          (await pack(settings.voice).catch(() => "unavailable")) !==
-            "available")
-      )
-        return fail("noPack");
-      if (!current()) return;
-      // Let native recognition own the microphone and start within the tap.
-      if (!pattern && appleMobile) return begin();
+      const audio = (this.ctx = new AudioContext());
+      audio.resume().catch(() => fail("audioFail"));
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: {
-          ...(pattern && this.inputId
-            ? { deviceId: { exact: this.inputId } }
-            : {}),
+          ...(this.inputId ? { deviceId: { exact: this.inputId } } : {}),
+          channelCount: 1,
+          sampleRate: 16000,
           noiseSuppression: settings.noise,
           echoCancellation: true,
           autoGainControl: true,
@@ -145,126 +55,73 @@ export class Listener {
       }
       this.stream = stream;
       stream.getTracks()[0].onended = () => fail("device");
-      if (pattern) {
-        try {
-          if (audio.state !== "running") await audio.resume();
-          if (!current()) return;
-          let ready = false,
-            queued = 0;
-          if (settings.ai) {
-            status("aiLoading");
-            try {
-              const worker = (this.worker = new Worker("/ai-v1/voice.js", {
-                type: "module",
-              }));
-              this.timer = setTimeout(() => fail("aiFailed"), 90000);
-              worker.onerror = () => fail("aiFailed");
-              worker.onmessage = ({ data }) => {
-                if (!current()) return;
-                if (data === "ready") {
-                  clearTimeout(this.timer);
-                  ready = true;
-                  status("aiReady");
-                } else if (data === "processed") queued--;
-                else if (data === "failed") fail("aiFailed");
-                else if (data === "count" && accept() && current())
-                  status("aiReady");
-              };
-            } catch {
-              return fail("aiFailed");
-            }
-          }
-          let detector = new Detector(),
-            key = target();
-          const template = () => {
-            if (!this.templates.has(key))
-              this.templates.set(key, new Template());
-            return this.templates.get(key);
-          };
-          const prompt = () =>
-            status(
-              template().ready ? "trained" : "learn",
-              template().ready ? "" : template().samples.length + " / 3",
-            );
-          const consume = (data) => {
-            if (!current()) return;
-            if (!settings.ai && key !== target()) {
-              key = target();
-              detector = new Detector();
-              prompt();
-            }
-            level(
-              Math.min(
-                1,
-                Math.sqrt(data.reduce((a, x) => a + x * x, 0) / data.length) *
-                  9,
-              ),
-            );
-            if (settings.ai) {
-              if (!ready) return;
-              if (++queued > 100) return fail("aiFailed");
-              this.worker.postMessage(data);
-              return;
-            }
-            const phrase = detector.push(data, audio.sampleRate);
-            if (!phrase) return;
-            const result = template().add(phrase);
-            if (result === "hit") {
-              if (!accept() || !current()) return;
-              if (key !== target()) {
-                key = target();
-                prompt();
-                return;
-              }
-            }
-            if (result === "learn") prompt();
-            else status(result);
-          };
-          const node = await frameSource(audio, consume, current);
-          if (!current()) return;
-          this.node = node;
-          node.onprocessorerror = () => fail("audioFail");
-          if (!settings.ai) prompt();
-          audio
-            .createMediaStreamSource(stream)
-            .connect(node)
-            .connect(audio.destination);
+      if (audio.state !== "running") await audio.resume();
+      if (!current()) return;
+      status("aiLoading");
+      const worker = (this.worker = new Worker("/nvidia-v1/voice.js", {
+        type: "module",
+      }));
+      const watchdog = () => {
+        clearTimeout(this.timer);
+        this.timer = setTimeout(() => fail("aiFailed"), 120000);
+      };
+      watchdog();
+      worker.onerror = () => fail("aiFailed");
+      worker.onmessage = async ({ data }) => {
+        if (!current()) return;
+        if (data.failed) return fail("aiFailed");
+        if (data.progress != null) {
+          watchdog();
+          status("aiLoading", data.progress + "%");
           return;
-        } catch {
-          return fail("audioFail");
         }
-      }
-      try {
-        const ctx = (this.ctx = new AudioContext()),
-          analyser = ctx.createAnalyser();
-        ctx.createMediaStreamSource(stream).connect(analyser);
-        analyser.fftSize = 512;
-        const samples = new Float32Array(512);
-        const meter = () => {
-          if (!current()) return;
-          analyser.getFloatTimeDomainData(samples);
-          level(
-            Math.min(
-              1,
-              Math.sqrt(samples.reduce((n, x) => n + x * x, 0) / 512) * 9,
-            ),
-          );
-          this.frame = requestAnimationFrame(meter);
-        };
-        meter();
-      } catch {
-        /* Meter is optional */
-      }
-      begin();
+        if (data.ready) {
+          clearTimeout(this.timer);
+          try {
+            const node = await frameSource(
+              audio,
+              (frame) => {
+                if (!current()) return;
+                level(
+                  Math.min(
+                    1,
+                    9 *
+                      Math.sqrt(
+                        frame.reduce((sum, x) => sum + x * x, 0) / frame.length,
+                      ),
+                  ),
+                );
+                const mono = to16k(frame);
+                worker.postMessage(mono, [mono.buffer]);
+              },
+              current,
+            );
+            if (!current()) return;
+            this.node = node;
+            node.onprocessorerror = () => fail("audioFail");
+            audio
+              .createMediaStreamSource(stream)
+              .connect(node)
+              .connect(audio.destination);
+            status("aiReady");
+          } catch {
+            fail("audioFail");
+          }
+          return;
+        }
+        if (typeof data.text === "string") {
+          match(data.text, phrases, () => current() && accept() && current());
+          if (current())
+            status("aiReady", settings.transcript ? data.text : "");
+        }
+      };
     } catch (e) {
       if (!current()) return;
       if (
-        pattern &&
         this.inputId &&
         ["OverconstrainedError", "NotFoundError"].includes(e.name)
       ) {
         this.inputId = "";
-        this.templates.clear();
         return fail("changed");
       }
       fail(
@@ -273,10 +130,25 @@ export class Listener {
           SecurityError: "denied",
           NotReadableError: "busy",
           AbortError: "busy",
-        }[e.name] || "device",
+        }[e.name] || (this.stream ? "aiFailed" : "device"),
       );
     }
   }
+}
+
+// Each input frame spans 20 ms at the actual Web Audio sample rate.
+export function to16k(frame) {
+  const result = new Float32Array(320);
+  const ratio = frame.length / 320;
+  for (let i = 0; i < 320; i++) {
+    const start = i * ratio,
+      end = Math.min(frame.length, (i + 1) * ratio);
+    let sum = 0;
+    for (let j = Math.floor(start); j < end; j++)
+      sum += frame[j] * (Math.min(end, j + 1) - Math.max(start, j));
+    result[i] = sum / ratio;
+  }
+  return result;
 }
 
 // Older WebKit versions may expose AudioWorklet but fail to load the module.

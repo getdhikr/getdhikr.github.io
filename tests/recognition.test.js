@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { match, Session } from "../recognition.ts";
+import { match } from "../recognition.ts";
 import { library } from "../library.js";
 import { languages } from "../languages.js";
 const variants = [library[0][0], library[0][1], ...library[0][4].split("|")];
@@ -24,28 +24,6 @@ for (const [line, expected] of [
     assert.equal(n, expected);
   });
 }
-test("interims, duplicates and split finals", () => {
-  const s = new Session();
-  let n = 0;
-  const result = (transcript, isFinal = true) => ({
-    0: { transcript },
-    isFinal,
-  });
-  const emit = (...list) =>
-    s.consume(
-      list,
-      () => variants,
-      () => ++n > 0,
-    );
-  emit(result("subhanallah", false));
-  assert.equal(n, 0);
-  const r = result("subhanallah subhanallah");
-  emit(r);
-  emit(r);
-  assert.equal(n, 2);
-  emit(r, result("subhan"), result("Allah"));
-  assert.equal(n, 3);
-});
 test("sequence changes phrase in a single final", () => {
   let n = 0;
   match(

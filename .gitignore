@@ -3,4 +3,4 @@ dist/
 test-results/
 playwright-report/
 
-public/ai-v1/ort*
+public/nvidia-v1/ort*

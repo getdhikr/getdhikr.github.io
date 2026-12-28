@@ -12,7 +12,7 @@ export const library = [
     "الْحَمْدُ لِلَّهِ",
     "Hamd Allah’a aittir.",
     "All praise belongs to Allah.",
-    "Elhamdülillah",
+    "Elhamdülillah|الحمدله",
   ],
   [
     "Allahu Akbar",

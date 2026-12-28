@@ -6,5 +6,5 @@ for (const file of [
 ])
   copyFileSync(
     "node_modules/onnxruntime-web/dist/" + file,
-    "public/ai-v1/" + file,
+    "public/nvidia-v1/" + file,
   );

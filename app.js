@@ -3,14 +3,7 @@ import { library, categories } from "./library.js";
 import { languages } from "./languages.js";
 import { words } from "./words.js";
 import { load, save, initial } from "./storage.js";
-import {
-  appleMobile,
-  Listener,
-  local,
-  pack,
-  install,
-  supported,
-} from "./speech.js";
+import { Listener } from "./speech.js";
 import { normalize } from "./recognition.ts";
 const icons = import.meta.glob(
   "/node_modules/lucide-static/icons/{languages,maximize,minimize,x,circle-dot,library,chart-no-axes-column,settings,sun,chevron-down,target,mic,square,undo-2,rotate-ccw,star,plus,pencil,trash-2,check,arrow-up,arrow-down,list-ordered,download,shield-check,pointer,hand,globe,book-open,sunrise,sliders-horizontal,moon,book-open-text}.svg",
@@ -45,7 +38,7 @@ const windows = /Windows/i.test(
 );
 const data = await load(warn);
 s = data.state;
-if (portable || !s.pattern) s.ai = false;
+if (portable && s.mode === "voice") s.mode = "both";
 days = data.history;
 const listener = new Listener(),
   dark = matchMedia("(prefers-color-scheme: dark)");
@@ -123,7 +116,9 @@ dialog.oncancel = (e) => {
 function config() {
   if (!words[s.lang]) {
     try {
-      const cached = JSON.parse(localStorage.getItem("translations-" + s.lang));
+      const cached = JSON.parse(
+        localStorage.getItem("translations-nvidia-" + s.lang),
+      );
       if (
         cached &&
         Object.values(cached).every(
@@ -278,7 +273,6 @@ function render() {
 }
 function stop(msg = "") {
   clearTimeout(silenceTimeout);
-  clearTimeout(speechTimeout);
   $("inputInfo")?.remove();
 
   listener.stop();
@@ -350,33 +344,24 @@ $("reset").onclick = () => {
     render();
   }
 };
-function offerPattern(status, test) {
-  status.append(
-    document.createElement("br"),
-    btn(w.pattern, () => patternIntro(test), "mic", "primary"),
+function credit() {
+  return el(
+    "small",
+    "",
+    "<a href='https://huggingface.co/nvidia/stt_ar_fastconformer_hybrid_large_pcd_v1.0'>NVIDIA FastConformer Arabic</a> · <a href='https://creativecommons.org/licenses/by/4.0/'>CC BY 4.0</a> · <a href='https://huggingface.co/OpenVoiceOS-Model-Exports/stt_ar_fastconformer_hybrid_large_pcd_v1.0_onnx'>OpenVoiceOS ONNX INT8</a> · ConvInteger → Conv",
   );
 }
-function offerAI(test) {
-  if (!portable)
-    content.append(btn(w.ai, () => patternIntro(test, true), "download"));
-}
-function patternIntro(test, ai = false) {
-  const i = test ? 0 : id();
+function voiceIntro(test) {
   show(
-    ai ? w.ai : w.pattern,
-    "<h3>" +
-      esc(name(i)) +
-      "</h3><p>" +
-      (ai ? w.aiIntro : w.patternIntro) +
-      "</p>",
+    w.ai,
+    "<h3>" + esc(name(test ? 0 : id())) + "</h3><p>" + esc(w.aiIntro) + "</p>",
   );
   content.append(
+    credit(),
     btn(
       w.start,
       () => {
-        s.pattern = true;
-        s.ai = ai;
-        s.seen = true;
+        s.nvidia = true;
         if (!test && s.mode === "manual") s.mode = "both";
         persist();
         if (test) calibrate();
@@ -387,10 +372,8 @@ function patternIntro(test, ai = false) {
       "primary",
     ),
   );
-  if (!ai) offerAI(test);
-  else content.append(btn(w.pattern, () => patternIntro(test), "mic"));
 }
-let silenceTimeout, speechTimeout;
+let silenceTimeout;
 function inputInfo(status, test) {
   const info = el("div");
   info.id = "inputInfo";
@@ -412,14 +395,13 @@ function inputInfo(status, test) {
     listener.token === token && listener.active && info.isConnected;
   async function loadDevices() {
     const track = listener.stream?.getAudioTracks?.()[0];
-    const devices = await navigator.mediaDevices
-      .enumerateDevices()
-      .catch(() => []);
+    const devices =
+      (await navigator.mediaDevices.enumerateDevices?.().catch(() => [])) || [];
     if (!isCurrent()) return;
     const mics = devices.filter((d) => d.kind === "audioinput" && d.deviceId);
     const active =
       track?.getSettings?.().deviceId || listener.inputId || "default";
-    if (s.pattern && mics.length) {
+    if (mics.length) {
       label.hidden = false;
       for (const [n, m] of mics.entries()) {
         source.add(
@@ -433,7 +415,6 @@ function inputInfo(status, test) {
       }
       source.onchange = () => {
         listener.inputId = source.value;
-        listener.templates.clear();
         stop();
         listen(test);
       };
@@ -444,14 +425,10 @@ function inputInfo(status, test) {
       );
     if (monitor) {
       warning.textContent = w.monitor;
-      if (!s.pattern)
-        warning.append(btn(w.pattern, () => patternIntro(test), "mic"));
     }
     silenceTimeout = setTimeout(() => {
       if (!isCurrent() || heard || monitor) return;
       warning.textContent = w.silent;
-      if (!s.pattern)
-        warning.append(btn(w.pattern, () => patternIntro(test), "mic"));
     }, 4500);
   }
   return (v) => {
@@ -472,23 +449,7 @@ function listen(test = false) {
   tested = 0;
   const status = test ? $("testResult") : $("status");
   $("inputInfo")?.remove();
-  const signal = appleMobile && !s.pattern ? null : inputInfo(status, test);
-  clearTimeout(speechTimeout);
-  const warnLater = () => {
-    clearTimeout(speechTimeout);
-    const token = listener.token;
-    speechTimeout = setTimeout(() => {
-      if (
-        listener.active &&
-        listener.token === token &&
-        !s.pattern &&
-        !status.querySelector("button")
-      ) {
-        status.textContent = w.waitingSpeech;
-        offerPattern(status, test);
-      }
-    }, 12000);
-  };
+  const signal = inputInfo(status, test);
   listener
     .start(
       s,
@@ -505,38 +466,9 @@ function listen(test = false) {
         return true;
       },
       (key, text = "") => {
-        const progress =
-          test && (s.ai || !s.pattern || listener.templates.get(0)?.ready)
-            ? tested + " / 3 · "
-            : "";
+        const progress = test ? tested + " / 3 · " : "";
         status.textContent = progress + w[key] + (text ? " · " + text : "");
-        if (key === "aiFailed") offerPattern(status, test);
-        if (
-          !s.pattern &&
-          [
-            "denied",
-            "device",
-            "unavailable",
-            "unsupported",
-            "noPack",
-            "blocked",
-            "network",
-            "paused",
-          ].includes(key)
-        )
-          offerPattern(status, test);
-        if (
-          s.pattern &&
-          listener.active &&
-          ["learn", "hit", "trained"].includes(key)
-        )
-          status.append(
-            document.createElement("br"),
-            el("small", "", w.patternHint),
-          );
-        if (!s.pattern && ["wait", "listening"].includes(key)) warnLater();
         if (!listener.active) {
-          clearTimeout(speechTimeout);
           $("inputInfo")?.remove();
           if (windows && ["denied", "device", "busy"].includes(key)) {
             status.append(
@@ -549,7 +481,7 @@ function listen(test = false) {
         render();
       },
       (v) => {
-        signal?.(v);
+        signal(v);
         if (!s.reduce)
           document
             .querySelectorAll(".wave i")
@@ -558,34 +490,20 @@ function listen(test = false) {
                 (b.style.height = 4 + v * (22 - 4 * Math.abs(4 - j)) + "px"),
             );
       },
-      () => (test ? 0 : id()),
     )
     .catch(() => stop(w.audioFail));
 }
 function microphone(test = false) {
   if (listener.active) return stop(w.paused);
-  if (s.pattern) return listen(test);
-  if (!supported || (appleMobile && s.pattern !== false))
-    return patternIntro(test);
-  if (!s.local && !s.consent) {
-    show(w.privacy, "<p>" + w.warn + "</p>");
-    content.append(
-      btn(
-        w.start,
-        () => {
-          s.consent = true;
-          persist();
-          if (test) calibrate();
-          else close();
-          listen(test);
-        },
-        "mic",
-        "primary",
-      ),
+  if (portable)
+    return show(
+      w.ai,
+      "<p>" +
+        esc(w.webOnly) +
+        '</p><a href="https://getdhikr.github.io/#voice">GetDhikr</a>',
     );
-    content.append(btn(w.pattern, () => patternIntro(test), "mic"));
-    offerAI(test);
-  } else listen(test);
+  if (!s.nvidia) return voiceIntro(test);
+  listen(test);
 }
 $("mic").onclick = () => microphone();
 function calibrate() {
@@ -594,14 +512,6 @@ function calibrate() {
     "<p>" + w.say + '</p><h2 id="testResult" role="status">0 / 3</h2>',
   );
 
-  if (s.pattern)
-    content.append(
-      el(
-        "p",
-        "",
-        s.ai || listener.templates.get(0)?.ready ? w.patternHint : w.teachTest,
-      ),
-    );
   content.append(
     document.createElement("br"),
     btn(w.start, () => microphone(true), "mic", "primary"),
@@ -1191,21 +1101,6 @@ const switches = [
   "reduce",
   "announce",
 ];
-const voices = [
-  "ar-SA",
-  "ar-EG",
-  "ar-AE",
-  "tr-TR",
-  "en-US",
-  "en-GB",
-  "ur-PK",
-  "id-ID",
-  "ms-MY",
-  "de-DE",
-  "fr-FR",
-  "fa-IR",
-  ...Object.keys(languages),
-];
 function valid({ version, s: v, days: h }) {
   const num = (x) => Number.isSafeInteger(x) && x >= 0,
     str = (x) => typeof x === "string",
@@ -1215,7 +1110,6 @@ function valid({ version, s: v, days: h }) {
     !obj(v) ||
     !obj(h) ||
     !Object.hasOwn(languages, v.lang) ||
-    !voices.includes(v.voice) ||
     !themes.includes(v.theme) ||
     !modes.includes(v.mode) ||
     ![85, 100, 115, 130].includes(v.size) ||
@@ -1275,11 +1169,8 @@ async function restore(file) {
     const b = JSON.parse(await file.text());
     if (!valid(b)) return alert(w.invalid);
     if (confirm(w.replace)) {
-      listener.templates.clear();
       s = b.s;
-      s.pattern = false;
-      s.ai = false;
-      s.consent = false;
+      s.nvidia = false;
       days = b.days;
       undo = [];
       last = 0;
@@ -1333,7 +1224,10 @@ async function translate(button) {
       result[k] = esc(await engine.translate(v));
     }
     try {
-      localStorage.setItem("translations-" + lang, JSON.stringify(result));
+      localStorage.setItem(
+        "translations-nvidia-" + lang,
+        JSON.stringify(result),
+      );
     } catch {
       warn();
     }
@@ -1366,7 +1260,6 @@ function settings() {
       s[k] = opts[input.selectedIndex];
       persist();
       config();
-      if (k === "voice") settings();
     };
     r.append(input);
     content.append(r);
@@ -1395,7 +1288,7 @@ function settings() {
     "Sage",
   ]);
   select("size", [85, 100, 115, 130], ["85%", "100%", "115%", "130%"]);
-  select("mode", modes, [w.both, w.start, w.manual]);
+  if (!portable) select("mode", modes, [w.both, w.start, w.manual]);
   const daily = el(
     "label",
     "",
@@ -1413,74 +1306,7 @@ function settings() {
   };
   content.append(daily);
   select("sensitivity", ["balanced", "exact"], [w.balanced, w.exact]);
-  select(
-    "voice",
-    voices,
-    voices.map((x) =>
-      new Intl.DisplayNames([s.lang], { type: "language" }).of(x),
-    ),
-  );
-  if (!s.pattern && (local || s.local)) {
-    toggle("local");
-    const b = btn(
-      w.pack,
-      async () => {
-        try {
-          b.disabled = true;
-          const state = await pack(s.voice);
-          if (state === "downloadable" && confirm(w.download))
-            b.textContent = (await install(s.voice)) ? w.ready : w.unsupported;
-          else
-            b.textContent =
-              state === "available"
-                ? w.ready
-                : state === "downloading"
-                  ? w.wait
-                  : state === "downloadable"
-                    ? w.install
-                    : w.unsupported;
-        } catch {
-          b.textContent = w.unsupported;
-        } finally {
-          b.disabled = false;
-        }
-      },
-      "download",
-    );
-    content.append(b);
-  } else if (!s.pattern) content.append(el("small", "", w.local + " · —"));
-  const choice = btn(
-    s.pattern ? w.native : w.pattern,
-    () => {
-      if (s.pattern) {
-        s.pattern = false;
-        s.ai = false;
-        persist();
-        settings();
-      } else patternIntro(false);
-    },
-    "mic",
-  );
-  content.append(choice);
-  if (s.ai)
-    content.append(
-      el("p", "", w.ai),
-      btn(w.pattern, () => patternIntro(false), "mic"),
-    );
-  else offerAI(false);
-  if (s.pattern)
-    content.append(el("p", "", w.privateMode + " " + w.patternHint));
-  if (listener.templates.size)
-    content.append(
-      btn(
-        w.forget,
-        () => {
-          listener.templates.clear();
-          settings();
-        },
-        "trash-2",
-      ),
-    );
+  content.append(el("p", "", w.ai), credit());
   content.append(btn(w.test, calibrate, "mic"));
   switches.forEach(toggle);
   content.append(
@@ -1500,7 +1326,6 @@ function settings() {
       w.erase,
       () => {
         if (confirm(w.erase + "?")) {
-          listener.templates.clear();
           s = initial();
           days = {};
           undo = [];
@@ -1509,6 +1334,7 @@ function settings() {
             localStorage.removeItem("zikirmatik");
             for (const code of Object.keys(languages)) {
               localStorage.removeItem("translations-" + code);
+              localStorage.removeItem("translations-nvidia-" + code);
               if (!["tr", "ar", "en"].includes(code)) delete words[code];
             }
           } catch {
@@ -1594,13 +1420,13 @@ $("today").onclick = () => stats();
 config();
 wake();
 if (
-  (portable && !s.seen) ||
-  (!portable && location.hash === "#ai") ||
-  location.hash === "#voice" ||
-  location.pathname === "/voice.html"
+  !portable &&
+  (location.hash === "#ai" ||
+    location.hash === "#voice" ||
+    location.pathname === "/voice.html")
 ) {
-  patternIntro(false, !portable && location.hash === "#ai");
-  if (!portable) history.replaceState(null, "", "/" + location.search);
+  voiceIntro(false);
+  history.replaceState(null, "", "/" + location.search);
 }
 let shownDay = date();
 setInterval(() => {

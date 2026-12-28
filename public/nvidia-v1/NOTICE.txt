@@ -1,0 +1,12 @@
+NVIDIA FastConformer Hybrid Large Arabic PCD v1.0
+Author: NVIDIA
+https://huggingface.co/nvidia/stt_ar_fastconformer_hybrid_large_pcd_v1.0
+License: Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+ONNX CTC export, INT8 quantization and vocabulary: OpenVoiceOS-Model-Exports
+https://huggingface.co/OpenVoiceOS-Model-Exports/stt_ar_fastconformer_hybrid_large_pcd_v1.0_onnx/tree/c5f78db4d5a8da706ab74cad73481c18b8d736b9
+
+Changes by GetDhikr: replaced 57 ConvInteger paths with dequantization
+and Conv for ONNX Runtime Web WASM. Split the resulting model into three
+parts for GitHub Pages. The vocabulary is unchanged.
