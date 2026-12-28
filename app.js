@@ -502,12 +502,12 @@ function calibrate() {
     ),
   );
 }
-function choose(i) {
+function choose(i, target = entry(i)[6]) {
   s.i = i;
   s.run = null;
   undo = [];
   last = 0;
-  if (s.custom[i]?.[6] != null) s.goal = s.custom[i][6];
+  if (target != null) s.goal = target;
   persist();
   close();
 }
@@ -655,7 +655,12 @@ function browse(filter = "all") {
       fav = s.favorites.includes(i),
       r = el("div", "row item");
     r.dataset.term = [name(i), ...x].join(" ");
-    const b = btn("", () => choose(i), "", i === id() ? "selected" : "");
+    const b = btn(
+      "",
+      () => choose(i, filter === "hundred" ? 100 : undefined),
+      "",
+      i === id() ? "selected" : "",
+    );
     b.innerHTML =
       "<span>" +
       esc(name(i)) +

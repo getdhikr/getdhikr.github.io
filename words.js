@@ -214,6 +214,7 @@ export const words = { en, tr, ar };
 Object.assign(words.en, {
   calendar: "Calendar",
   daily: "Daily",
+  hundred: "100 times",
   prayers: "Supplications",
   namesOfAllah: "Names of Allah",
   previous: "Previous",
@@ -229,6 +230,7 @@ Object.assign(words.en, {
 Object.assign(words.tr, {
   calendar: "Takvim",
   daily: "Günlük",
+  hundred: "100’lük zikirler",
   prayers: "Dualar",
   namesOfAllah: "Esmaül Hüsna",
   previous: "Önceki",
@@ -244,6 +246,7 @@ Object.assign(words.tr, {
 Object.assign(words.ar, {
   calendar: "التقويم",
   daily: "يومي",
+  hundred: "أذكار ١٠٠ مرة",
   prayers: "أدعية",
   namesOfAllah: "أسماء الله الحسنى",
   previous: "السابق",

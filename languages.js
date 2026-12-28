@@ -107,3 +107,17 @@ for (const row of lines.split("\n")) {
     settings,
   };
 }
+// Turkish spellings for library IDs 21–31.
+Object.assign(languages.tr.names, {
+  21: "Rabbi yessir velâ tuassir Rabbi temmim bi’l-hayr",
+  22: "Bismillahirrahmanirrahim",
+  23: "Estağfirullah el Azim ve etubu ileyh",
+  24: "Ya Hennan",
+  25: "Ya Mennan",
+  26: "Ya Vedud",
+  27: "Ya Latif",
+  28: "Allah Zül Celal",
+  29: "Ya Galiben Gayra Mağlup",
+  30: "Hasbiyallahu ve nimel Vekil",
+  31: "Hasbunallah Rabbunallah",
+});

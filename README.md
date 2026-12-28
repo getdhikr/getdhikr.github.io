@@ -45,7 +45,7 @@ Tercihler ve mevcut sayaçlar localStorage içinde getdhikr-v2 anahtarıyla tutu
 
 ## Katkı
 
-- library.js içinde yeni bir satırı sona ekleyin. Kalıcı kimlikler için mevcut sırayı koruyun. Alanlar okunuş, Arapça, Türkçe anlam, İngilizce anlam, dik çizgiyle ayrılmış varyantlar ve varsa ayet numarasıdır. Kaynak ve dil kontrolü yapın. Kategoriler örnek listelerdir. Sayısal hedefler kişisel tercihtir.
+- library.js içinde yeni bir satırı sona ekleyin. Kalıcı kimlikler için mevcut sırayı koruyun. Alanlar okunuş, Arapça, Türkçe anlam, İngilizce anlam, dik çizgiyle ayrılmış varyantlar ve varsa ayet numarası ve seçildiğinde uygulanacak hedeftir. Kaynak ve dil kontrolü yapın. Kategoriler örnek listelerdir. Sayısal hedefler kişisel tercihtir.
 - languages.js temel sayaç ve gezinmeyi 55 dilde sunar. locales.js eski çevirileri korur. words.js ek ekranları Türkçe, İngilizce ve Arapça içerir. Diğer dillerde İngilizce geri dönüş ve uyumlu cihazlarda isteğe bağlı tarayıcı çevirisi vardır. Çeviri yalnızca sabit arayüz ifadelerini işler. RTL dilleri için app.js içindeki yön seçimini güncelleyin.
 - Değişikliklerle birlikte tests altına test ekleyin. Lucide simge lisansı public/lucide.txt içindedir. Bağımlılık lisansları kendi paketlerinde bulunur.
 

@@ -99,6 +99,25 @@ test("create, favorite, select, goal and history", async ({ page }) => {
   await page.getByText("Geçmiş", { exact: true }).click();
   await expect(page.locator("#content")).toContainText("Test · 1");
 });
+test("hundredfold dhikrs are grouped and set the goal to 100", async ({
+  page,
+}) => {
+  const open = async () => {
+    await page.click("#pick");
+    await page.locator("#content select").selectOption("hundred");
+  };
+  await open();
+  await expect(page.locator(".item")).toHaveCount(13);
+  await page.locator(".item").getByText("Ya Vedud").click();
+  await expect(page.locator("#pick")).toContainText("Ya Vedud");
+  await expect(page.locator("#arabic")).toHaveText("يَا وَدُودُ");
+  await expect(page.locator("#goal")).toContainText("100");
+  await page.click("#goal");
+  await page.getByText("7", { exact: true }).click();
+  await open();
+  await page.locator(".item").nth(4).locator("button").first().click();
+  await expect(page.locator("#goal")).toContainText("100");
+});
 test("permission denied leaves the counter functional", async ({ page }) => {
   await page.addInitScript(() => {
     navigator.mediaDevices.getUserMedia = () =>

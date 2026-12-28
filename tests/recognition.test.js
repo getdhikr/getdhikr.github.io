@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { match } from "../recognition.ts";
-import { library } from "../library.js";
+import { categories, library } from "../library.js";
 import { languages } from "../languages.js";
 const variants = [library[0][0], library[0][1], ...library[0][4].split("|")];
 for (const [line, expected] of [
@@ -34,3 +34,19 @@ test("sequence changes phrase in a single final", () => {
   assert.equal(n, 3);
 });
 test("55 locales", () => assert.equal(Object.keys(languages).length, 55));
+test("every hundredfold dhikr matches its Arabic and Turkish forms once", () => {
+  assert.equal(categories.hundred.length, 13);
+  for (const i of categories.hundred) {
+    const [latin, arabic, , , extra] = library[i];
+    const forms = [latin, arabic, ...extra.split("|"), languages.tr.names[i]];
+    for (const line of forms.filter(Boolean)) {
+      let n = 0;
+      match(
+        line,
+        () => forms,
+        () => ++n > 0,
+      );
+      assert.equal(n, 1, line);
+    }
+  }
+});
