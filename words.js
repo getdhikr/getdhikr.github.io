@@ -312,31 +312,22 @@ words.tr.touch = "Saymak için dokun";
 words.ar.touch = "اضغط للعد";
 Object.assign(words.tr, {
   ai: "Arapça sesli sayım",
-  aiIntro:
-    "NVIDIA modeli ve çalıştırma dosyaları ilk kullanımda indirilir (yaklaşık 143 MB). Sesiniz cihazda kalır. Hazır olduğunda seçili zikri Arapça söyleyin. Tekrarlar arasında bir saniye bekleyin.",
-  aiLoading: "NVIDIA modeli yükleniyor",
   aiReady: "Dinleniyor · Zikri Arapça söyleyin",
   aiFailed:
-    "Model açılamadı. Bağlantıyı ve boş alanı kontrol edip tekrar deneyin.",
+    "Sesli sayım başlatılamadı. Bağlantıyı ve boş alanı kontrol edip tekrar deneyin.",
   webOnly: "Sesli sayım için web sürümünü açın.",
 });
 Object.assign(words.en, {
   ai: "Arabic voice counting",
-  aiIntro:
-    "The first use downloads the NVIDIA model and runtime (about 143 MB). Audio stays on your device. When ready, say the selected dhikr in Arabic and pause one second between repetitions.",
-  aiLoading: "Loading NVIDIA model",
   aiReady: "Listening · Say the dhikr in Arabic",
   aiFailed:
-    "Model unavailable. Check your connection and free storage, then retry.",
+    "Voice counting couldn’t start. Check your connection and free storage, then retry.",
   webOnly: "Open the web version to use voice counting.",
 });
 Object.assign(words.ar, {
   ai: "العد الصوتي بالعربية",
-  aiIntro:
-    "يتم تنزيل نموذج NVIDIA وملفات التشغيل عند أول استخدام (حوالي 143 ميغابايت). يبقى الصوت على جهازك. عند الاستعداد قل الذكر المختار بالعربية وتوقف ثانية بين التكرارات.",
-  aiLoading: "جارٍ تحميل نموذج NVIDIA",
   aiReady: "جارٍ الاستماع · قل الذكر بالعربية",
   aiFailed:
-    "تعذر تشغيل النموذج. تحقق من الاتصال والمساحة المتاحة ثم أعد المحاولة.",
+    "تعذر بدء العد الصوتي. تحقق من الاتصال والمساحة المتاحة ثم أعد المحاولة.",
   webOnly: "افتح نسخة الويب للعد الصوتي.",
 });

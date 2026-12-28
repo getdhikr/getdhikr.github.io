@@ -29,7 +29,7 @@ Kurulu Chromium kullanmak için `CHROME=/usr/bin/chromium npm run e2e` çalışt
 
 ## NVIDIA ile yerel sesli sayım
 
-**Sesle say** düğmesine dokunun veya `/#voice` adresini açın. Mikrofon izni verin. İlk kullanımda yaklaşık 143 MB model ve çalışma dosyası indirilir. **Dinleniyor** mesajından sonra seçili zikri Arapça söyleyin. Tekrarlar arasında bir saniye bekleyin. Ayarlardan algılanan metni görüntüleyebilirsiniz. Kendi zikrinizi eklerken Arapça metni veya Arapça sesli ifadeyi girin.
+**Sesle say** düğmesine dokunun ve tarayıcı isterse mikrofon izni verin. İlk kullanımda yaklaşık 143 MB otomatik indirilir. `/#voice` bağlantısı doğrudan bu düğmeye odaklanır. **Dinleniyor** mesajından sonra seçili zikri Arapça söyleyin. Tekrarlar arasında bir saniye bekleyin. Ayarlardan algılanan metni görüntüleyebilirsiniz. Kendi zikrinizi eklerken Arapça metni veya Arapça sesli ifadeyi girin.
 
 Tek tanıma motoru [NVIDIA FastConformer Hybrid Large Arabic PCD v1.0](https://huggingface.co/nvidia/stt_ar_fastconformer_hybrid_large_pcd_v1.0) modelidir. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ile lisanslanmıştır. [OpenVoiceOS ONNX aktarımı](https://huggingface.co/OpenVoiceOS-Model-Exports/stt_ar_fastconformer_hybrid_large_pcd_v1.0_onnx/tree/c5f78db4d5a8da706ab74cad73481c18b8d736b9) içindeki `model.int8.onnx` ve `vocab.txt` kullanılır. Atıf ve değişiklikler `public/nvidia-v1/NOTICE.txt` içindedir.
 

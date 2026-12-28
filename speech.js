@@ -57,7 +57,6 @@ export class Listener {
       stream.getTracks()[0].onended = () => fail("device");
       if (audio.state !== "running") await audio.resume();
       if (!current()) return;
-      status("aiLoading");
       const worker = (this.worker = new Worker("/nvidia-v1/voice.js", {
         type: "module",
       }));
@@ -72,7 +71,7 @@ export class Listener {
         if (data.failed) return fail("aiFailed");
         if (data.progress != null) {
           watchdog();
-          status("aiLoading", data.progress + "%");
+          status("wait", data.progress + "%");
           return;
         }
         if (data.ready) {

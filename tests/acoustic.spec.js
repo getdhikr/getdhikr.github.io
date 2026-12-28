@@ -16,9 +16,10 @@ test("voice shortcut waits for user gesture", async ({ page }) => {
     };
   });
   await page.goto("/#voice");
-  await expect(page.locator("#heading")).toHaveText("Arapça sesli sayım");
+  await expect(page.locator("#mic")).toBeFocused();
+  await expect(page.locator("dialog")).not.toBeVisible();
   expect(await page.evaluate(() => window.accessed)).toBeUndefined();
-  await page.click("dialog .primary");
+  await page.click("#mic");
   await expect(page.locator("#status")).toContainText("mikrofon izni");
 });
 test("4173 voice entry, silent input warning and microphone change", async ({
@@ -41,7 +42,7 @@ test("4173 voice entry, silent input warning and microphone change", async ({
   });
   test.setTimeout(45000);
   await page.goto("/voice.html");
-  await page.click("dialog .primary");
+  await page.click("#mic");
   await expect(page.locator("#inputInfo small")).toContainText(
     "Ses algılanmıyor",
     { timeout: 30000 },
@@ -66,7 +67,7 @@ test("Windows microphone errors give actionable guidance", async ({ page }) => {
   });
   test.setTimeout(45000);
   await page.goto("/voice.html");
-  await page.click("dialog .primary");
+  await page.click("#mic");
   await expect(page.locator("#status")).toContainText("Windows");
   await expect(page.locator("#status")).toContainText("diğer uygulamaları");
   await expect(page.locator("#count")).toHaveText("0");
@@ -137,11 +138,11 @@ test("NVIDIA matches Arabic speech, skips unrelated speech and restarts offline"
     );
   });
   await page.reload();
-  await page.click("#mic");
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
-  await expect(page.locator("#heading")).toContainText("Arapça sesli sayım");
-  await page.click("dialog .primary");
+  await page.click("#mic");
+  await expect(page.locator("dialog")).not.toBeVisible();
   const status = page.locator("#status");
+  await expect(status).not.toContainText(/NVIDIA|FastConformer|ONNX/i);
   await expect(status).toContainText("Dinleniyor", { timeout: 45000 });
   await play(page, [sequence[0]]);
   await page.waitForTimeout(3000);
@@ -175,8 +176,10 @@ test("missing AI download releases the mic without another recognition engine", 
   await page.goto("/#ai");
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
   await page.context().setOffline(true);
-  await page.click("dialog .primary");
-  await expect(page.locator("#status")).toContainText("Model açılamadı");
+  await page.click("#mic");
+  await expect(page.locator("#status")).toContainText(
+    "Sesli sayım başlatılamadı",
+  );
   expect(await page.evaluate(() => window.track.readyState)).toBe("ended");
   await expect(page.locator("#count")).toHaveText("0");
   await expect(page.locator("#status button")).toHaveCount(0);

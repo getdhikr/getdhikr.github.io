@@ -124,8 +124,10 @@ function config() {
         Object.values(cached).every(
           (x) => typeof x === "string" && !/[<>"]/.test(x),
         )
-      )
+      ) {
+        if (cached.aiIntro) delete cached.aiFailed;
         words[s.lang] = cached;
+      }
     } catch {
       warn();
     }
@@ -344,35 +346,6 @@ $("reset").onclick = () => {
     render();
   }
 };
-function credit() {
-  return el(
-    "small",
-    "",
-    "<a href='https://huggingface.co/nvidia/stt_ar_fastconformer_hybrid_large_pcd_v1.0'>NVIDIA FastConformer Arabic</a> · <a href='https://creativecommons.org/licenses/by/4.0/'>CC BY 4.0</a> · <a href='https://huggingface.co/OpenVoiceOS-Model-Exports/stt_ar_fastconformer_hybrid_large_pcd_v1.0_onnx'>OpenVoiceOS ONNX INT8</a> · ConvInteger → Conv",
-  );
-}
-function voiceIntro(test) {
-  show(
-    w.ai,
-    "<h3>" + esc(name(test ? 0 : id())) + "</h3><p>" + esc(w.aiIntro) + "</p>",
-  );
-  content.append(
-    credit(),
-    btn(
-      w.start,
-      () => {
-        s.nvidia = true;
-        if (!test && s.mode === "manual") s.mode = "both";
-        persist();
-        if (test) calibrate();
-        else close();
-        listen(test);
-      },
-      "mic",
-      "primary",
-    ),
-  );
-}
 let silenceTimeout;
 function inputInfo(status, test) {
   const info = el("div");
@@ -502,7 +475,10 @@ function microphone(test = false) {
         esc(w.webOnly) +
         '</p><a href="https://getdhikr.github.io/#voice">GetDhikr</a>',
     );
-  if (!s.nvidia) return voiceIntro(test);
+  if (!test && s.mode === "manual") {
+    s.mode = "both";
+    persist();
+  }
   listen(test);
 }
 $("mic").onclick = () => microphone();
@@ -1170,7 +1146,6 @@ async function restore(file) {
     if (!valid(b)) return alert(w.invalid);
     if (confirm(w.replace)) {
       s = b.s;
-      s.nvidia = false;
       days = b.days;
       undo = [];
       last = 0;
@@ -1306,7 +1281,7 @@ function settings() {
   };
   content.append(daily);
   select("sensitivity", ["balanced", "exact"], [w.balanced, w.exact]);
-  content.append(el("p", "", w.ai), credit());
+  content.append(el("p", "", w.ai));
   content.append(btn(w.test, calibrate, "mic"));
   switches.forEach(toggle);
   content.append(
@@ -1349,6 +1324,13 @@ function settings() {
       "trash-2",
     ),
     btn(w.guide, onboard),
+    !portable
+      ? el(
+          "small",
+          "",
+          '<a href="/nvidia-v1/NOTICE.txt">NVIDIA · CC BY 4.0</a>',
+        )
+      : "",
     el("small", "", 'GetDhikr 2.0 · <a href="/lucide.txt">Lucide</a>'),
   );
 }
@@ -1425,7 +1407,8 @@ if (
     location.hash === "#voice" ||
     location.pathname === "/voice.html")
 ) {
-  voiceIntro(false);
+  $("mic").hidden = false;
+  $("mic").focus();
   history.replaceState(null, "", "/" + location.search);
 }
 let shownDay = date();

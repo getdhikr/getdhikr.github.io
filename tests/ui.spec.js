@@ -75,7 +75,7 @@ test("mock mic, automatic sequence boundaries, abort", async ({ page }) => {
   await page.getByText("Sıralamalar").click();
   await page.getByText(/Namaz sonrası/).click();
   await page.click("#mic");
-  await page.click("dialog .primary");
+  await expect(page.locator("dialog")).not.toBeVisible();
   await page.waitForFunction(() => window.rec);
   await page.evaluate(() =>
     window.say("سبحان الله ".repeat(33) + "الحمد لله الحمد لله"),
@@ -106,7 +106,7 @@ test("permission denied leaves the counter functional", async ({ page }) => {
   });
   await page.reload();
   await page.click("#mic");
-  await page.click("dialog .primary");
+  await expect(page.locator("dialog")).not.toBeVisible();
   await expect(page.locator("#status")).toContainText("mikrofon izni");
   await page.click("#tap");
   await expect(page.locator("#count")).toHaveText("1");
@@ -137,7 +137,6 @@ test("test mode does not change totals, no microphone restart after stop", async
   await page.reload();
   await page.locator("nav button").last().click();
   await page.getByText("Mikrofon testi", { exact: true }).click();
-  await page.click("dialog .primary");
   await page.click("dialog .primary");
   await page.waitForFunction(() => window.rec);
   await page.evaluate(() => window.say("سبحان الله ".repeat(3)));
