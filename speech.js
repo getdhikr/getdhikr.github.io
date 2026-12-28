@@ -1,5 +1,8 @@
 import { Session } from "./recognition.ts";
 import { Detector, Template } from "./acoustic.js";
+export const appleMobile =
+  /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const Engine = window.SpeechRecognition || window.webkitSpeechRecognition;
 export const local = !!(
   Engine?.available &&
@@ -19,10 +22,14 @@ export class Listener {
     this.active = false;
     this.token++;
     clearTimeout(this.timer);
+    this.worker?.terminate();
+    this.worker = null;
     cancelAnimationFrame(this.frame);
     if (this.node) {
-      this.node.port.onmessage = null;
-      this.node.port.close();
+      if (this.node.port) {
+        this.node.port.onmessage = null;
+        this.node.port.close();
+      } else this.node.onaudioprocess = null;
       this.node.disconnect();
       this.node = null;
     }
@@ -46,7 +53,8 @@ export class Listener {
     };
     const pattern = settings.pattern === true;
     if (!window.isSecureContext) return fail("secure");
-    if (!navigator.mediaDevices?.getUserMedia) return fail("device");
+    if ((pattern || !appleMobile) && !navigator.mediaDevices?.getUserMedia)
+      return fail("device");
     if (!pattern && !Engine) return fail("unavailable");
     const audio = pattern ? new AudioContext() : null;
     if (audio) {
@@ -119,6 +127,8 @@ export class Listener {
       )
         return fail("noPack");
       if (!current()) return;
+      // Let native recognition own the microphone and start within the tap.
+      if (!pattern && appleMobile) return begin();
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: {
           ...(pattern && this.inputId
@@ -137,18 +147,33 @@ export class Listener {
       stream.getTracks()[0].onended = () => fail("device");
       if (pattern) {
         try {
-          const embedded = document.getElementById("frames-source");
-          // A data URL also works when a file:// document is offline.
-          const moduleURL = embedded
-            ? "data:text/javascript;charset=utf-8," +
-              encodeURIComponent(embedded.textContent)
-            : "/frames.js";
-          await audio.audioWorklet.addModule(moduleURL);
+          if (audio.state !== "running") await audio.resume();
           if (!current()) return;
-          const node = (this.node = new AudioWorkletNode(
-            audio,
-            "dhikr-frames",
-          ));
+          let ready = false,
+            queued = 0;
+          if (settings.ai) {
+            status("aiLoading");
+            try {
+              const worker = (this.worker = new Worker("/ai-v1/voice.js", {
+                type: "module",
+              }));
+              this.timer = setTimeout(() => fail("aiFailed"), 90000);
+              worker.onerror = () => fail("aiFailed");
+              worker.onmessage = ({ data }) => {
+                if (!current()) return;
+                if (data === "ready") {
+                  clearTimeout(this.timer);
+                  ready = true;
+                  status("aiReady");
+                } else if (data === "processed") queued--;
+                else if (data === "failed") fail("aiFailed");
+                else if (data === "count" && accept() && current())
+                  status("aiReady");
+              };
+            } catch {
+              return fail("aiFailed");
+            }
+          }
           let detector = new Detector(),
             key = target();
           const template = () => {
@@ -161,10 +186,9 @@ export class Listener {
               template().ready ? "trained" : "learn",
               template().ready ? "" : template().samples.length + " / 3",
             );
-          prompt();
-          node.port.onmessage = ({ data }) => {
+          const consume = (data) => {
             if (!current()) return;
-            if (key !== target()) {
+            if (!settings.ai && key !== target()) {
               key = target();
               detector = new Detector();
               prompt();
@@ -176,6 +200,12 @@ export class Listener {
                   9,
               ),
             );
+            if (settings.ai) {
+              if (!ready) return;
+              if (++queued > 100) return fail("aiFailed");
+              this.worker.postMessage(data);
+              return;
+            }
             const phrase = detector.push(data, audio.sampleRate);
             if (!phrase) return;
             const result = template().add(phrase);
@@ -190,7 +220,11 @@ export class Listener {
             if (result === "learn") prompt();
             else status(result);
           };
+          const node = await frameSource(audio, consume, current);
+          if (!current()) return;
+          this.node = node;
           node.onprocessorerror = () => fail("audioFail");
+          if (!settings.ai) prompt();
           audio
             .createMediaStreamSource(stream)
             .connect(node)
@@ -242,5 +276,36 @@ export class Listener {
         }[e.name] || "device",
       );
     }
+  }
+}
+
+// Older WebKit versions may expose AudioWorklet but fail to load the module.
+async function frameSource(audio, consume, current) {
+  try {
+    const embedded = document.getElementById("frames-source");
+    const url = embedded
+      ? "data:text/javascript;charset=utf-8," +
+        encodeURIComponent(embedded.textContent)
+      : "/frames.js";
+    await audio.audioWorklet.addModule(url);
+    if (!current()) return;
+    const node = new AudioWorkletNode(audio, "dhikr-frames");
+    node.port.onmessage = ({ data }) => consume(data);
+    return node;
+  } catch (error) {
+    if (!current() || !audio.createScriptProcessor) throw error;
+    const node = audio.createScriptProcessor(2048, 1, 1);
+    const frame = new Float32Array(Math.round(audio.sampleRate / 50));
+    let index = 0;
+    node.onaudioprocess = ({ inputBuffer }) => {
+      for (const sample of inputBuffer.getChannelData(0)) {
+        frame[index++] = sample;
+        if (index === frame.length) {
+          consume(frame);
+          index = 0;
+        }
+      }
+    };
+    return node;
   }
 }

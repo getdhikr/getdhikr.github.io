@@ -395,3 +395,30 @@ Object.assign(words.ar, {
 
 words.tr.touch = "Saymak için dokun";
 words.ar.touch = "اضغط للعد";
+Object.assign(words.tr, {
+  ai: "Yerel yapay zekâ ile say",
+  aiIntro:
+    "İlk kullanımda Silero modeli ve çalıştırma dosyaları indirilir (yaklaşık 13 MB). Sesiniz cihazda kalır. Örnek öğretmeniz gerekmez. Her tekrardan sonra bir saniye bekleyin. Model her konuşmayı bir tekrar sayar. Sözcükleri doğrulamadığı için çevredeki konuşmaları da sayabilir.",
+  aiLoading: "Yapay zekâ hazırlanıyor. İlk indirme biraz sürebilir.",
+  aiReady: "Yapay zekâ dinliyor. Tekrarlar arasında bir saniye bekleyin.",
+  aiFailed:
+    "Model çalıştırılamadı. Bağlantınızı kontrol edip tekrar deneyin veya Sesimi öğret’i seçin.",
+});
+Object.assign(words.en, {
+  ai: "Count with local AI",
+  aiIntro:
+    "The first use downloads Silero and its runtime (about 13 MB). Audio stays on your device. No training needed. Pause one second between repetitions. Each burst of speech counts once, including background voices. Words are not verified.",
+  aiLoading: "Preparing AI. The first download may take a moment.",
+  aiReady: "AI listening. Pause one second between repetitions.",
+  aiFailed:
+    "Could not run the model. Check your connection and retry or choose Learn my voice.",
+});
+Object.assign(words.ar, {
+  ai: "العد بالذكاء الاصطناعي المحلي",
+  aiIntro:
+    "يتم تنزيل نموذج Silero وملفات التشغيل عند أول استخدام (حوالي 13 ميغابايت). يبقى الصوت على جهازك ولا حاجة للتدريب. توقف ثانية بين التكرارات. يُحسب كل مقطع كلام مرة واحدة بما في ذلك كلام الآخرين، دون التحقق من الكلمات.",
+  aiLoading: "جارٍ تجهيز النموذج. قد يستغرق التنزيل الأول بعض الوقت.",
+  aiReady: "النموذج يستمع. توقف ثانية بين التكرارات.",
+  aiFailed:
+    "تعذر تشغيل النموذج. تحقق من الاتصال وحاول مجددًا أو اختر تعلّم صوتي.",
+});

@@ -27,9 +27,18 @@ Kurulu Chromium kullanmak için `CHROME=/usr/bin/chromium npm run e2e` çalışt
 4. Ekran değiştirme veya sekmeyi gizleme dinlemeyi durdurur. Odak modu için genişletme simgesini kullanın. Ekranı açık tutma cihaz iznine bağlıdır.
 5. Tarayıcı menüsünden ana ekrana ekleyebilirsiniz. İlk başarılı yüklemeden sonra manuel sayaç, ayarlar, kütüphane ve geçmiş çevrimdışı çalışır. Yeni sürüm eski sekmeler kapandıktan sonra devreye girer.
 
+## Yerel yapay zekâ ile sayım
+
+HTTPS üzerinden `/#ai` adresini açın veya Ayarlar → **Yerel yapay zekâ ile say** seçeneğine dokunun. Başlatıp mikrofon izni verin. **Yapay zekâ dinliyor** mesajını bekleyin. Her tekrardan sonra bir saniye durun. İlk tekrar da sayılır. Bu seçim sonraki kullanımlar için hatırlanır.
+
+- Silero VAD konuşma ile sessizliği ayırır. Aynı nefeste durmadan söylenen birkaç tekrar tek sayılabilir. Diğer kişilerin konuşmaları da sayılabilir. Belirli bir zikrin sesine göre filtreleme için **Sesimi öğret** modunu seçin.
+- İlk çalıştırmada model ve ONNX Runtime Web aynı siteden yüklenir (toplam yaklaşık 13 MB). Mikrofon sesi cihazda işlenir. API anahtarı, hesap veya harici konuşma servisi gerekmez.
+- GitHub Pages sürümü bu dosyaları kullanım sırasında önbelleğe alır. Önbellek silinirse internet bağlantısıyla tekrar açın. Tek dosyalık `GetDhikr.html` sürümünde model bulunmaz.
+- Model [Silero VAD v6.2](https://github.com/snakers4/silero-vad/blob/v6.2/src/silero_vad/data/silero_vad_16k_op15.onnx) dosyasının aynısıdır. Depodaki yolu `public/ai-v1/silero.onnx` ve SHA-256 değeri `7ed98ddbad84ccac4cd0aeb3099049280713df825c610a8ed34543318f1b2c49`. `npm run dev` ve `npm run build` çalıştırma dosyalarını kurulu [ONNX Runtime Web](https://github.com/microsoft/onnxruntime/tree/v1.22.0/js/web) paketinden kopyalar. Her iki lisans da model dizinindedir. Model veya çalışma ortamı değiştiğinde önbellek ve dizin sürümünü birlikte artırın.
+
 ## Tanıma ve mahremiyet
 
-speech.js Web Speech API kullanır. Web Audio API ayrı bir akışta ses seviyesi gösterir. Gürültü azaltma isteğinin tanıma motoruna uygulanması garanti edilemez. Tarayıcı, sesi kendi çevrimiçi tanıma servisine gönderebilir. GetDhikr ses veya konuşma dökümü kaydetmez. Uygulama konuşmacı kimliği doğrulamaz.
+speech.js Web Speech API kullanır. iPhone ve iPad’de tarayıcı tanıması mikrofonu tek başına kullanır. Diğer cihazlarda Web Audio API ayrı bir akışta ses seviyesi gösterir. Gürültü azaltma isteğinin tanıma motoruna uygulanması garanti edilemez. Tarayıcı, sesi kendi çevrimiçi tanıma servisine gönderebilir. GetDhikr ses veya konuşma dökümü kaydetmez. Uygulama konuşmacı kimliği doğrulamaz.
 
 Destek varsa ayarlardan tarayıcı dil paketini kurup yalnızca cihazda işlemeyi açabilirsiniz. Bu mod çevrimiçi motora kendiliğinden geçmez. Paket boyutu ve kaldırma tarayıcının denetimindedir. Bağımsız Whisper veya Vosk paketi yoktur. Tanıma kullanılamazsa karma veya dokunma modunu seçin.
 
@@ -51,7 +60,7 @@ GitHub depo ayarlarında Pages kaynağı olarak GitHub Actions seçilmelidir. ma
 
 ## Tarayıcı konuşma tanımadığında
 
-Ana sayfaya `/#voice` ile girin veya Ayarlar menüsünden **Sesimi öğret** seçeneğini açın. Sayıma başlamak için düğmeye dokunun. Bu mod mikrofon izni ve AudioWorklet destekli güvenli bir adres gerektirir. Web Speech API, dil paketi veya çevrimiçi bir tanıma hizmeti gerekmez.
+iPhone ve iPad’de ilk kullanımda mikrofon düğmesi **Sesimi öğret** ekranını açar. Diğer cihazlarda ana sayfaya `/#voice` ile girin veya Ayarlar menüsünden **Sesimi öğret** seçeneğini açın. Sayıma başlamak için düğmeye dokunun. Bu mod mikrofon izni ve güvenli bir adres gerektirir. AudioWorklet yüklenemezse tarayıcı destekliyorsa ScriptProcessorNode kullanılır. Web Speech API, dil paketi veya çevrimiçi bir tanıma hizmeti gerekmez.
 
 Her zikir için ilk üç söyleyiş örnektir. Her söyleyişten sonra bir saniye bekleyin. Hazır mesajından sonra tekrarlar sayılır. Mikrofon testi ekranında örneklerden sonra üç tekrar daha yapın. Test gerçek sayacı değiştirmez. Yeni bir zikre geçerseniz o zikri de öğretin.
 

@@ -1,7 +1,7 @@
 import js from "@eslint/js";
 import globals from "globals";
 export default [
-  { ignores: ["dist/**", "test-results/**"] },
+  { ignores: ["dist/**", "test-results/**", "public/ai-v1/ort*.mjs"] },
   js.configs.recommended,
   {
     languageOptions: { globals: { ...globals.browser, ...globals.node } },

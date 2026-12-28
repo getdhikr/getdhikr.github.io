@@ -3,7 +3,14 @@ import { library, categories } from "./library.js";
 import { languages } from "./languages.js";
 import { words } from "./words.js";
 import { load, save, initial } from "./storage.js";
-import { Listener, local, pack, install, supported } from "./speech.js";
+import {
+  appleMobile,
+  Listener,
+  local,
+  pack,
+  install,
+  supported,
+} from "./speech.js";
 import { normalize } from "./recognition.ts";
 const icons = import.meta.glob(
   "/node_modules/lucide-static/icons/{languages,maximize,minimize,x,circle-dot,library,chart-no-axes-column,settings,sun,chevron-down,target,mic,square,undo-2,rotate-ccw,star,plus,pencil,trash-2,check,arrow-up,arrow-down,list-ordered,download,shield-check,pointer,hand,globe,book-open,sunrise,sliders-horizontal,moon,book-open-text}.svg",
@@ -38,6 +45,7 @@ const windows = /Windows/i.test(
 );
 const data = await load(warn);
 s = data.state;
+if (portable || !s.pattern) s.ai = false;
 days = data.history;
 const listener = new Listener(),
   dark = matchMedia("(prefers-color-scheme: dark)");
@@ -348,14 +356,26 @@ function offerPattern(status, test) {
     btn(w.pattern, () => patternIntro(test), "mic", "primary"),
   );
 }
-function patternIntro(test) {
+function offerAI(test) {
+  if (!portable)
+    content.append(btn(w.ai, () => patternIntro(test, true), "download"));
+}
+function patternIntro(test, ai = false) {
   const i = test ? 0 : id();
-  show(w.pattern, "<h3>" + esc(name(i)) + "</h3><p>" + w.patternIntro + "</p>");
+  show(
+    ai ? w.ai : w.pattern,
+    "<h3>" +
+      esc(name(i)) +
+      "</h3><p>" +
+      (ai ? w.aiIntro : w.patternIntro) +
+      "</p>",
+  );
   content.append(
     btn(
       w.start,
       () => {
         s.pattern = true;
+        s.ai = ai;
         s.seen = true;
         if (!test && s.mode === "manual") s.mode = "both";
         persist();
@@ -367,6 +387,8 @@ function patternIntro(test) {
       "primary",
     ),
   );
+  if (!ai) offerAI(test);
+  else content.append(btn(w.pattern, () => patternIntro(test), "mic"));
 }
 let silenceTimeout, speechTimeout;
 function inputInfo(status, test) {
@@ -450,7 +472,7 @@ function listen(test = false) {
   tested = 0;
   const status = test ? $("testResult") : $("status");
   $("inputInfo")?.remove();
-  const signal = inputInfo(status, test);
+  const signal = appleMobile && !s.pattern ? null : inputInfo(status, test);
   clearTimeout(speechTimeout);
   const warnLater = () => {
     clearTimeout(speechTimeout);
@@ -484,13 +506,16 @@ function listen(test = false) {
       },
       (key, text = "") => {
         const progress =
-          test && (!s.pattern || listener.templates.get(0)?.ready)
+          test && (s.ai || !s.pattern || listener.templates.get(0)?.ready)
             ? tested + " / 3 · "
             : "";
         status.textContent = progress + w[key] + (text ? " · " + text : "");
+        if (key === "aiFailed") offerPattern(status, test);
         if (
           !s.pattern &&
           [
+            "denied",
+            "device",
             "unavailable",
             "unsupported",
             "noPack",
@@ -524,7 +549,7 @@ function listen(test = false) {
         render();
       },
       (v) => {
-        signal(v);
+        signal?.(v);
         if (!s.reduce)
           document
             .querySelectorAll(".wave i")
@@ -540,7 +565,8 @@ function listen(test = false) {
 function microphone(test = false) {
   if (listener.active) return stop(w.paused);
   if (s.pattern) return listen(test);
-  if (!supported) return patternIntro(test);
+  if (!supported || (appleMobile && s.pattern !== false))
+    return patternIntro(test);
   if (!s.local && !s.consent) {
     show(w.privacy, "<p>" + w.warn + "</p>");
     content.append(
@@ -558,6 +584,7 @@ function microphone(test = false) {
       ),
     );
     content.append(btn(w.pattern, () => patternIntro(test), "mic"));
+    offerAI(test);
   } else listen(test);
 }
 $("mic").onclick = () => microphone();
@@ -572,7 +599,7 @@ function calibrate() {
       el(
         "p",
         "",
-        listener.templates.get(0)?.ready ? w.patternHint : w.teachTest,
+        s.ai || listener.templates.get(0)?.ready ? w.patternHint : w.teachTest,
       ),
     );
   content.append(
@@ -1251,6 +1278,7 @@ async function restore(file) {
       listener.templates.clear();
       s = b.s;
       s.pattern = false;
+      s.ai = false;
       s.consent = false;
       days = b.days;
       undo = [];
@@ -1426,6 +1454,7 @@ function settings() {
     () => {
       if (s.pattern) {
         s.pattern = false;
+        s.ai = false;
         persist();
         settings();
       } else patternIntro(false);
@@ -1433,6 +1462,12 @@ function settings() {
     "mic",
   );
   content.append(choice);
+  if (s.ai)
+    content.append(
+      el("p", "", w.ai),
+      btn(w.pattern, () => patternIntro(false), "mic"),
+    );
+  else offerAI(false);
   if (s.pattern)
     content.append(el("p", "", w.privateMode + " " + w.patternHint));
   if (listener.templates.size)
@@ -1560,10 +1595,11 @@ config();
 wake();
 if (
   (portable && !s.seen) ||
+  (!portable && location.hash === "#ai") ||
   location.hash === "#voice" ||
   location.pathname === "/voice.html"
 ) {
-  patternIntro(false);
+  patternIntro(false, !portable && location.hash === "#ai");
   if (!portable) history.replaceState(null, "", "/" + location.search);
 }
 let shownDay = date();
