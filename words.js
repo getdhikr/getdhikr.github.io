@@ -215,6 +215,10 @@ Object.assign(words.en, {
   calendar: "Calendar",
   daily: "Daily",
   hundred: "100 times",
+  policy: "Privacy policy",
+  deniedApp:
+    "Allow the microphone for GetDhikr in phone settings or tap to count.",
+  copyApp: "Back up before uninstalling the app.",
   prayers: "Supplications",
   namesOfAllah: "Names of Allah",
   previous: "Previous",
@@ -231,6 +235,10 @@ Object.assign(words.tr, {
   calendar: "Takvim",
   daily: "Günlük",
   hundred: "100’lük zikirler",
+  policy: "Gizlilik politikası",
+  deniedApp:
+    "Telefon ayarlarından GetDhikr için mikrofon izni verin veya dokunarak sayın.",
+  copyApp: "Uygulamayı kaldırmadan önce yedek alın.",
   prayers: "Dualar",
   namesOfAllah: "Esmaül Hüsna",
   previous: "Önceki",
@@ -247,6 +255,10 @@ Object.assign(words.ar, {
   calendar: "التقويم",
   daily: "يومي",
   hundred: "أذكار ١٠٠ مرة",
+  policy: "سياسة الخصوصية",
+  deniedApp:
+    "اسمح لـ GetDhikr باستخدام الميكروفون من إعدادات الهاتف أو اضغط للعد.",
+  copyApp: "احفظ نسخة قبل إزالة التطبيق.",
   prayers: "أدعية",
   namesOfAllah: "أسماء الله الحسنى",
   previous: "السابق",

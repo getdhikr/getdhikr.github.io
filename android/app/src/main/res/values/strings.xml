@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">GetDhikr</string>
+    <string name="title_activity_main">GetDhikr</string>
+    <string name="package_name">io.github.getdhikr</string>
+    <string name="custom_url_scheme">io.github.getdhikr</string>
+</resources>

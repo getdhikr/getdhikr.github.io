@@ -107,7 +107,7 @@ for (const row of lines.split("\n")) {
     settings,
   };
 }
-// Turkish spellings for library IDs 21–33.
+// Turkish spellings for library IDs 21–34.
 Object.assign(languages.tr.names, {
   21: "Rabbi yessir velâ tuassir Rabbi temmim bi’l-hayr",
   22: "Bismillahirrahmanirrahim",
@@ -122,4 +122,5 @@ Object.assign(languages.tr.names, {
   31: "Hasbunallah Rabbunallah",
   32: "Ya Kerim",
   33: "Ya Halim",
+  34: "Şükran lillah",
 });

@@ -36,7 +36,7 @@ test("sequence changes phrase in a single final", () => {
 test("55 locales", () => assert.equal(Object.keys(languages).length, 55));
 test("hundredfold dhikrs and names match their Arabic and Turkish forms once", () => {
   assert.equal(categories.hundred.length, 13);
-  for (const i of [...categories.hundred, ...categories.namesOfAllah]) {
+  for (const i of [...categories.hundred, ...categories.namesOfAllah, 34]) {
     const [latin, arabic, , , extra] = library[i];
     const forms = [
       latin,

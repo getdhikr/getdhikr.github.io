@@ -43,6 +43,10 @@ Tek tanıma motoru [NVIDIA FastConformer Hybrid Large Arabic PCD v1.0](https://h
 
 Tercihler ve mevcut sayaçlar localStorage içinde getdhikr-v2 anahtarıyla tutulur. İlk geçişte zikirmatik anahtarından altı eski sayaç alınır. Eski sayılar günlük istatistiğe eklenmez. Günlük sayımlar ve hedefler IndexedDB içindedir. Aktif süre bir dakikadan kısa ardışık sayım aralıklarından tahmin edilir. Geçmiş günlük toplamlardır. CSV tarih, kimlik, dokunma ve sesli sayıları içerir. JSON yedek tüm kayıtları taşır. Yedek yüklemek mevcut kayıtları değiştirir. Tarayıcı verilerini silmeden önce yedek alın.
 
+## Android uygulaması
+
+Android sürümü aynı kodu Capacitor ile paketler. Model uygulamanın içindedir ve internet gerektirmez. Android'e özgü kod native.js ve android/ içindedir. Derleme ve mağaza bilgileri store/PLAY.md dosyasındadır.
+
 ## Katkı
 
 - library.js içinde yeni bir satırı sona ekleyin. Kalıcı kimlikler için mevcut sırayı koruyun. Alanlar okunuş, Arapça, Türkçe anlam, İngilizce anlam, dik çizgiyle ayrılmış varyantlar ve varsa ayet numarası ve seçildiğinde uygulanacak hedeftir. Kaynak ve dil kontrolü yapın. Kategoriler örnek listelerdir. Sayısal hedefler kişisel tercihtir.

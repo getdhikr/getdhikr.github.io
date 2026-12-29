@@ -33,6 +33,8 @@ let w,
   tested = 0,
   lock;
 const portable = location.protocol === "file:";
+const native =
+  import.meta.env.MODE === "app" ? await import("./native.js") : null;
 const windows = /Windows/i.test(
   navigator.userAgentData?.platform || navigator.userAgent,
 );
@@ -136,6 +138,7 @@ function config() {
     }
   }
   w = { ...words.en, ...words[s.lang], ...languages[s.lang] };
+  if (native) Object.assign(w, { denied: w.deniedApp, copy: w.copyApp });
   const root = document.documentElement;
   root.lang = s.lang;
   root.dir = ["ar", "ur", "fa", "ckb", "dv", "ps"].includes(s.lang)
@@ -154,6 +157,7 @@ function config() {
 
   scenery();
   const isDark = getComputedStyle(root).colorScheme === "dark";
+  native?.bars(isDark).catch(() => {});
   $("themeSwitch").innerHTML = icon(isDark ? "sun" : "moon");
   $("themeSwitch").setAttribute("aria-label", w.theme);
   $("themeSwitch").title = w.theme;
@@ -573,7 +577,8 @@ $("themeSwitch").onclick = () => {
 };
 $("focus").onclick = () => {
   const focus = document.body.classList.toggle("focus");
-  if (focus) document.documentElement.requestFullscreen?.().catch(() => {});
+  if (focus && !native)
+    document.documentElement.requestFullscreen?.().catch(() => {});
   else if (document.fullscreenElement) document.exitFullscreen();
   config();
 };
@@ -1062,14 +1067,16 @@ function download(csv) {
   for (const d of Object.values(days))
     for (const [i, x] of Object.entries(d.items))
       lines.push([d.date, i, x.tap, x.mic].join(","));
+  const data = csv
+    ? lines.join("\r\n")
+    : JSON.stringify({ version: 2, s, days });
+  const file = "GetDhikr-" + date() + (csv ? ".csv" : ".json");
+  if (native) return native.saveFile(file, data).catch(warn);
   const a = el("a");
   a.href = URL.createObjectURL(
-    new Blob(
-      [csv ? lines.join("\r\n") : JSON.stringify({ version: 2, s, days })],
-      { type: csv ? "text/csv" : "application/json" },
-    ),
+    new Blob([data], { type: csv ? "text/csv" : "application/json" }),
   );
-  a.download = "GetDhikr-" + date() + (csv ? ".csv" : ".json");
+  a.download = file;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 3000);
 }
@@ -1170,6 +1177,7 @@ async function restore(file) {
   }
 }
 async function wake() {
+  if (native) return native.keepAwake(!!s.wake).catch(warn);
   await lock?.release();
   if (s.wake && !document.hidden) {
     try {
@@ -1335,6 +1343,11 @@ function settings() {
       "trash-2",
     ),
     btn(w.guide, onboard),
+    el(
+      "small",
+      "",
+      '<a href="https://getdhikr.github.io/privacy.html">' + w.policy + "</a>",
+    ),
     !portable
       ? el(
           "small",
@@ -1383,7 +1396,7 @@ document.addEventListener("visibilitychange", () => {
 });
 window.onpagehide = () => stop();
 window.onoffline = () => {
-  $("warning").textContent = w.offline;
+  if (!native) $("warning").textContent = w.offline;
 };
 window.ononline = () => {
   $("warning").textContent = "";
@@ -1398,17 +1411,26 @@ window.onkeydown = (e) => {
     if (!e.repeat) $("tap").click();
   }
 };
-if (portable)
-  document.addEventListener("click", (e) => {
-    const license = e.target.closest('a[href="/lucide.txt"]');
+if (portable || native)
+  document.addEventListener("click", async (e) => {
+    const license = e.target.closest('a[href$=".txt"]');
     if (!license) return;
     e.preventDefault();
-    show("Lucide");
+    show(license.textContent);
     const text = el("pre");
     text.style.whiteSpace = "pre-wrap";
-    text.textContent = $("license").content.textContent;
     content.append(text);
+    text.textContent = portable
+      ? $("license").content.textContent
+      : await (await fetch(license.href)).text();
   });
+native?.onLeave(() => listener.active && stop(w.paused));
+native?.onBack(() => {
+  if (dialog.open) close();
+  else if (document.body.classList.contains("focus")) $("focus").click();
+  else return false;
+  return true;
+});
 $("today").onclick = () => stats();
 config();
 wake();
@@ -1430,5 +1452,10 @@ setInterval(() => {
   }
 }, 30000);
 if (!navigator.onLine) window.onoffline();
-if (!portable && import.meta.env.PROD && "serviceWorker" in navigator)
+if (
+  !portable &&
+  !native &&
+  import.meta.env.PROD &&
+  "serviceWorker" in navigator
+)
   navigator.serviceWorker.register("/sw.js").catch(warn);
