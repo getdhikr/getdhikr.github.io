@@ -1,5 +1,5 @@
 import { progress, scenery, pulse } from "./strand.js";
-import { library, categories } from "./library.js";
+import { library, categories, removed } from "./library.js";
 import { languages } from "./languages.js";
 import { words } from "./words.js";
 import { load, save, initial } from "./storage.js";
@@ -60,7 +60,10 @@ const date = (d = new Date()) =>
 const format = (n) => n.toLocaleString(s.lang);
 const sum = (d) =>
   Object.values(d?.items || {}).reduce((n, x) => n + x.tap + x.mic, 0);
-const ids = () => [...library.keys(), ...Object.keys(s.custom)];
+const ids = () => [
+  ...[...library.keys()].filter((i) => !removed.has(i)),
+  ...Object.keys(s.custom),
+];
 const entry = (i) => library[i] || s.custom[i];
 const name = (i) => w.names[i] || entry(i)?.[0] || "—";
 const phrases = (i) => {
@@ -640,7 +643,7 @@ function browse(filter = "all") {
     cat.add(new Option(w[k] || k, k, false, k === filter));
   cat.onchange = () => browse(cat.value);
   content.append(cat);
-  const list =
+  const list = (
     categories[filter] ||
     (filter === "recent"
       ? s.recent
@@ -648,7 +651,8 @@ function browse(filter = "all") {
         ? s.favorites
         : filter === "custom"
           ? Object.keys(s.custom)
-          : ids());
+          : ids())
+  ).filter((i) => !removed.has(i));
   if (!list.length) content.append(el("p", "", w.empty));
   for (const i of list) {
     const x = entry(i),
@@ -853,6 +857,8 @@ function editList(index) {
           '">',
       );
       const options = ids();
+      // Keep removed phrases in sequences that already use them.
+      if (!options.includes(a[0])) options.push(a[0]);
       for (const i of options)
         r.firstChild.add(new Option(name(i), i, false, i === a[0]));
       r.firstChild.onchange = (e) => (a[0] = options[e.target.selectedIndex]);

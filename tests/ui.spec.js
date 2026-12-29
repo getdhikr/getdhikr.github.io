@@ -118,6 +118,43 @@ test("hundredfold dhikrs are grouped and set the goal to 100", async ({
   await page.locator(".item").nth(4).locator("button").first().click();
   await expect(page.locator("#goal")).toContainText("100");
 });
+test("removed names are hidden but keep their saved history", async ({
+  page,
+}) => {
+  await page.evaluate(() => {
+    const key = "getdhikr-v2";
+    const state = JSON.parse(localStorage.getItem(key));
+    Object.assign(state, {
+      i: 15,
+      counts: { 15: 4 },
+      favorites: [15, 17],
+      lists: [{ name: "Eski", steps: [[15, 9]] }],
+    });
+    localStorage.setItem(key, JSON.stringify(state));
+  });
+  await page.reload();
+  await expect(page.locator("#count")).toHaveText("4");
+  await page.click("#pick");
+  const items = page.locator(".item");
+  const removedNames = /Ar-Rahman|Ar-Rahim|Al-Quddus|As-Salam|Al-Khaliq/;
+  await expect(items.filter({ hasText: removedNames })).toHaveCount(0);
+  await expect(items.filter({ hasText: /Ya Kerim|Ya Halim/ })).toHaveCount(2);
+  await page.getByText("Favoriler", { exact: true }).click();
+  await expect(items).toHaveCount(1);
+  await page.locator("#content select").selectOption("namesOfAllah");
+  await expect(items).toHaveCount(3);
+  await page.getByText("Sıralamalar").click();
+  await page.locator("[aria-label=Düzenle]").click();
+  await expect(page.locator("#content select option:checked")).toHaveText(
+    "Ar-Rahman",
+  );
+  await page.click("#close");
+  await page.click("#pick");
+  await items.getByText("Ya Halim").click();
+  await expect(page.locator("#arabic")).toHaveText("يَا حَلِيمُ");
+  await page.click("#tap");
+  await expect(page.locator("#count")).toHaveText("1");
+});
 test("permission denied leaves the counter functional", async ({ page }) => {
   await page.addInitScript(() => {
     navigator.mediaDevices.getUserMedia = () =>

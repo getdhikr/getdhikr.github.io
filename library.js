@@ -226,9 +226,27 @@ library.push(
     100,
   ],
 );
+// IDs 32–33.
+library.push(
+  [
+    "Ya Karim",
+    "يَا كَرِيمُ",
+    "Ey cömert ve ikramı bol olan.",
+    "O Most Generous.",
+    "Ya Kerim",
+  ],
+  [
+    "Ya Halim",
+    "يَا حَلِيمُ",
+    "Ey yumuşak davranan, cezada acele etmeyen.",
+    "O Most Forbearing.",
+    "Ya Haleem",
+  ],
+);
+// Hidden from every list. Entries stay so that saved counts and history resolve.
+export const removed = new Set([15, 16, 18, 19, 20]);
 export const categories = {
   hundred: [21, 22, 5, 23, 3, 24, 25, 26, 27, 28, 29, 30, 31],
-
   daily: [0, 1, 2, 3, 4, 6, 7, 8],
   after: [0, 1, 2],
   sunrise: [6, 12],
@@ -236,5 +254,5 @@ export const categories = {
   Istighfar: [4],
   Salawat: [5, 11],
   prayers: [9, 10, 12, 13],
-  namesOfAllah: [15, 16, 17, 18, 19, 20],
+  namesOfAllah: [17, 32, 33],
 };

@@ -34,12 +34,17 @@ test("sequence changes phrase in a single final", () => {
   assert.equal(n, 3);
 });
 test("55 locales", () => assert.equal(Object.keys(languages).length, 55));
-test("every hundredfold dhikr matches its Arabic and Turkish forms once", () => {
+test("hundredfold dhikrs and names match their Arabic and Turkish forms once", () => {
   assert.equal(categories.hundred.length, 13);
-  for (const i of categories.hundred) {
+  for (const i of [...categories.hundred, ...categories.namesOfAllah]) {
     const [latin, arabic, , , extra] = library[i];
-    const forms = [latin, arabic, ...extra.split("|"), languages.tr.names[i]];
-    for (const line of forms.filter(Boolean)) {
+    const forms = [
+      latin,
+      arabic,
+      ...extra.split("|"),
+      languages.tr.names[i],
+    ].filter(Boolean);
+    for (const line of forms) {
       let n = 0;
       match(
         line,
